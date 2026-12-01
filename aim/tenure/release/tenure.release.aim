@@ -11,8 +11,91 @@ owner: "Group 3 — Deployment"
 
 ## Summary
 
-Delivery of a checked version to the shared browser-game environment.
+Delivery of a checked version to the shared browser-game environment. A version is one build of the game, identified once and handed over unchanged from verification to the shared browser URL. Anyone on the team can tell from the shared URL which version is running and look up how it was checked.
 
 ## Requirements
 
 - **RELEASE-URL** — The shared browser-game URL serves the version identified in the release record. — from: proposed by Codex, 2026-12-01
+- **RELEASE-ID** — Every version carries one version identifier that names exactly one build of the game and the source revision it was built from. — from: proposed by Claude, 2026-12-01
+- **CHECKED-ONLY** — Only a version whose verification evidence from Quality Control records a passed round check for that same version identifier is delivered to the shared browser URL. — from: proposed by Claude, 2026-12-01
+- **SAME-BUILD** — The build delivered to the shared browser URL is the build that was verified, not a rebuild of the same source revision. — from: proposed by Claude, 2026-12-01
+- **CONTAINER** — The game is delivered as a container image. — from: course requirement for the deployment group, 2026-12-01
+- **VERSION-VISIBLE** — A player at the shared browser URL can see the running version identifier, and the team can read it at the same URL without playing a round. — from: proposed by Claude, 2026-12-01
+- **RELEASE-RECORD** — Every delivery is recorded with its version identifier, its verification evidence, when it was delivered, who delivered it and which release it replaced. — from: proposed by Claude, 2026-12-01
+- **RESULTS-KEPT** — Leaderboard results recorded before a delivery are still shown in the shared leaderboard after it. — from: proposed by Claude, 2026-12-01
+- **ROLLBACK** — When a delivered version does not serve a playable round at the shared browser URL, the previously delivered version is served again and the release record says which version is running. — from: proposed by Claude, 2026-12-01
+- **NO-SECRETS** — Access credentials for the shared environment are part of neither the delivered version nor the project repository. — from: proposed by Claude, 2026-12-01
+
+## Persona: Deployer
+
+### Summary
+
+A member of the deployment group who hands a checked version over to the shared browser-game environment.
+
+### Access
+
+- Delivers a checked version — [invokes](aim:tenure.release#Process:DeliverRelease)
+
+## Record: Release
+
+### Summary
+
+One delivery of a version to the shared browser URL.
+
+### Schema
+
+```schema
+version: string required key
+sourceRevision: string required
+image: string required
+verificationEvidence: string required
+deliveredAt: datetime required
+deliveredBy: string required
+replaces: ref(tenure.release#Release.version)
+```
+
+### Immutable
+
+- `version`
+- `sourceRevision`
+- `image`
+- `verificationEvidence`
+
+### Replaces
+
+- `replaces`
+
+### Bindings
+
+- binds: `github:releases` — as: model — one GitHub Release per delivery, written by the Deploy release workflow
+- binds: `deploy/server/deploy.sh` — as: model — server-side log `/root/tenure/releases.log`
+
+## Process: DeliverRelease
+
+### Summary
+
+From a version handed over by Quality Control to that version running at the shared browser URL.
+
+### Steps
+
+1. Take over the version identifier and the verification evidence handed over by Quality Control — [satisfies](aim:tenure.release#Requirements[RELEASE-ID])
+2. Confirm that the evidence records a passed round check for exactly this version identifier — [satisfies](aim:tenure.release#Requirements[CHECKED-ONLY])
+3. Start the verified container image at the shared browser URL in place of the running version, keeping the recorded leaderboard results — [satisfies](aim:tenure.release#Requirements[SAME-BUILD]), [satisfies](aim:tenure.release#Requirements[CONTAINER]), [satisfies](aim:tenure.release#Requirements[RESULTS-KEPT])
+4. Confirm at the shared browser URL that the version identifier shown is the delivered one and that a round can be started — [satisfies](aim:tenure.release#Requirements[VERSION-VISIBLE]), [satisfies](aim:tenure.release#Requirements[RELEASE-URL])
+5. Record the delivery — [mutates](aim:tenure.release#Record:Release), [satisfies](aim:tenure.release#Requirements[RELEASE-RECORD])
+
+### Ensures
+
+- After a failed delivery the previously delivered version is served at the shared browser URL, and no release is recorded for the failed version — [satisfies](aim:tenure.release#Requirements[ROLLBACK])
+
+### On Error
+
+- When step 2 finds no passed round check for the version identifier, the version is not delivered and goes back to Quality Control.
+- When step 3 or step 4 fails, the previously delivered version is started again and no release is recorded for the failed version.
+
+### Bindings
+
+- binds: `.github/workflows/deploy.yml` — as: handler
+- binds: `deploy/server/deploy.sh` — as: handler
+- binds: `.github/workflows/build.yml` — as: handler — builds the version that steps 1 and 3 refer to
+- binds: `deploy/server/compose.yml` — as: model

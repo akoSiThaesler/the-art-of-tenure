@@ -1,0 +1,39 @@
+# Runs on the shared server under /root/tenure. Started only through deploy.sh,
+# which supplies TENURE_IMAGE and TENURE_VERSION from state/current.env.
+name: tenure
+
+services:
+  game:
+    image: ${TENURE_IMAGE:?TENURE_IMAGE is set by deploy.sh}
+    restart: unless-stopped
+    environment:
+      TENURE_VERSION: ${TENURE_VERSION:-unknown}
+      TENURE_DATA_DIR: /data
+    volumes:
+      - game-data:/data
+    mem_limit: 192m
+    cap_drop: [ALL]
+    # no-new-privileges is left out: the snap build of Docker on the server
+    # refuses to start containers with it.
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    # Port 80 belongs to another app on this server, so HTTPS certificates are
+    # obtained with the TLS-ALPN challenge on 443 alone.
+    ports:
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      TENURE_HOST: ${TENURE_HOST:?TENURE_HOST is set in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: 96m
+    depends_on: [game]
+
+volumes:
+  game-data:
+  caddy-data:
+  caddy-config:
