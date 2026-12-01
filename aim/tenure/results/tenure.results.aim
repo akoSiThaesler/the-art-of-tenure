@@ -15,4 +15,6 @@ The round result that a player can submit and view in the shared leaderboard.
 
 ## Requirements
 
-- **LEADERBOARD-RESULT** — A player can submit a completed round under an alias and see the recorded result in the shared leaderboard. — from: proposed by Codex, 2026-12-01
+- **LEADERBOARD-RESULT** — A player can submit a completed round under an alias and see the recorded result in the shared leaderboard. — from: proposed by Claude, 2026-12-01
+- **RESULT-CONTENT** — A result records the alias, the outcome (Server destroyed or player defeated), the round time, the rooms cleared and how the Impostor ended (exposed, wrongly accused or undetected). — from: proposed by Claude, 2026-12-01
+- **RESULT-RANK** — The leaderboard lists wins before losses and orders wins by the shortest round time. — from: proposed by Claude, 2026-12-01
