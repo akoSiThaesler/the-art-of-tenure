@@ -11,11 +11,6 @@ permissions:
   contents: read
   packages: write
 
-env:
-  # Switch to the game's own Dockerfile once Development provides it.
-  BUILD_CONTEXT: deploy/placeholder
-  DOCKERFILE: deploy/placeholder/Dockerfile
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,6 +20,13 @@ jobs:
       - name: Version identifier
         id: meta
         run: |
+          # The game's own Dockerfile in the repo root wins; the placeholder
+          # only fills the gap until it exists.
+          if [ -f Dockerfile ]; then
+            echo "context=." >> "$GITHUB_OUTPUT"; echo "file=Dockerfile" >> "$GITHUB_OUTPUT"
+          else
+            echo "context=deploy/placeholder" >> "$GITHUB_OUTPUT"; echo "file=deploy/placeholder/Dockerfile" >> "$GITHUB_OUTPUT"
+          fi
           echo "version=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
           echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
@@ -40,8 +42,8 @@ jobs:
         id: build
         uses: docker/build-push-action@v6
         with:
-          context: ${{ env.BUILD_CONTEXT }}
-          file: ${{ env.DOCKERFILE }}
+          context: ${{ steps.meta.outputs.context }}
+          file: ${{ steps.meta.outputs.file }}
           push: true
           provenance: false
           tags: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
@@ -58,6 +60,7 @@ jobs:
             echo "|---|---|"
             echo "| Version | \`${{ steps.meta.outputs.version }}\` |"
             echo "| Source revision | \`${{ github.sha }}\` |"
+            echo "| Built from | \`${{ steps.meta.outputs.file }}\` |"
             echo "| Image | \`${{ steps.meta.outputs.image }}@${{ steps.build.outputs.digest }}\` |"
             echo ""
             echo "Run locally: \`docker run --rm -p 8080:8080 ${{ steps.meta.outputs.image }}@${{ steps.build.outputs.digest }}\`"

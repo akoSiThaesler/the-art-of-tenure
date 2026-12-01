@@ -20,7 +20,7 @@ server: deploy.sh pulls the image by digest ─▶ health check ─▶ ok: GitHu
 
 ## Contract for the game image
 
-The placeholder in `deploy/placeholder/` follows these rules, and the real game image must follow them too. Once the game has its own Dockerfile, point `DOCKERFILE` and `BUILD_CONTEXT` in `build.yml` at it.
+The placeholder in `deploy/placeholder/` follows these rules, and the real game image must follow them too. `build.yml` builds the `Dockerfile` in the repository root when there is one, and the placeholder otherwise.
 
 - Serves HTTP on port **8080** as a non-root user. All Linux capabilities are dropped.
 - Accepts the build args `APP_VERSION` and `SOURCE_REVISION`.
