@@ -1,0 +1,19 @@
+// Player name rules, shared by the name input in the browser and the API.
+
+export const NAME_MIN_LENGTH = 2;
+export const NAME_MAX_LENGTH = 24;
+const NAME_PATTERN = /^[\p{L}\p{N} _.-]+$/u;
+
+/** Trims and collapses inner whitespace. */
+export function normalizePlayerName(name) {
+  return String(name ?? '').trim().replace(/\s+/g, ' ');
+}
+
+/** Returns an error message, or null if the (normalised) name is valid. */
+export function validatePlayerName(name) {
+  const value = normalizePlayerName(name);
+  if (value.length < NAME_MIN_LENGTH) return `Der Name braucht mindestens ${NAME_MIN_LENGTH} Zeichen.`;
+  if (value.length > NAME_MAX_LENGTH) return `Der Name darf höchstens ${NAME_MAX_LENGTH} Zeichen haben.`;
+  if (!NAME_PATTERN.test(value)) return 'Erlaubt sind Buchstaben, Ziffern, Leerzeichen und . _ -';
+  return null;
+}

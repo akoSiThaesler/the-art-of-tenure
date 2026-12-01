@@ -1,0 +1,134 @@
+// Client entry point: name input -> level by seed -> isometric view.
+
+import { api } from './api.js';
+import { IsoRenderer } from './isoRenderer.js';
+import { normalizePlayerName, validatePlayerName } from '/shared/playerName.js';
+import { isValidSeed, normalizeSeed, randomSeed } from '/shared/rng.js';
+
+const PLAYER_KEY = 'tenure.player';
+
+const $ = (id) => document.getElementById(id);
+const nameScreen = $('name-screen');
+const levelScreen = $('level-screen');
+const nameForm = $('name-form');
+const nameInput = $('player-name');
+const nameError = $('name-error');
+const seedForm = $('seed-form');
+const seedInput = $('seed');
+const levelError = $('level-error');
+
+let renderer = null;
+
+function showScreen(screen) {
+  nameScreen.hidden = screen !== nameScreen;
+  levelScreen.hidden = screen !== levelScreen;
+}
+
+function storedPlayer() {
+  try {
+    return JSON.parse(localStorage.getItem(PLAYER_KEY));
+  } catch {
+    return null;
+  }
+}
+
+// --- Name input -------------------------------------------------------------
+
+function showNameScreen() {
+  nameInput.value = storedPlayer()?.name ?? '';
+  nameError.textContent = '';
+  showScreen(nameScreen);
+  nameInput.focus();
+}
+
+nameInput.addEventListener('input', () => {
+  nameError.textContent = '';
+});
+
+nameForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const name = normalizePlayerName(nameInput.value);
+  const error = validatePlayerName(name);
+  if (error) {
+    nameError.textContent = error;
+    return;
+  }
+  const button = nameForm.querySelector('button');
+  button.disabled = true;
+  try {
+    const player = await api.registerPlayer(name);
+    localStorage.setItem(PLAYER_KEY, JSON.stringify(player));
+    enterLevelScreen(player);
+  } catch (err) {
+    nameError.textContent = err.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$('change-name').addEventListener('click', showNameScreen);
+
+// --- Level --------------------------------------------------------------------
+
+function enterLevelScreen(player) {
+  $('current-player').textContent = player.name;
+  showScreen(levelScreen);
+  renderer ??= new IsoRenderer($('game'));
+  const seedFromUrl = new URLSearchParams(location.search).get('seed');
+  loadLevel(seedFromUrl ?? randomSeed());
+}
+
+async function loadLevel(seed) {
+  levelError.textContent = '';
+  if (!isValidSeed(seed)) {
+    try {
+      normalizeSeed(seed);
+    } catch (err) {
+      levelError.textContent = err.message;
+    }
+    return;
+  }
+  const button = seedForm.querySelector('button');
+  button.disabled = true;
+  try {
+    const level = await api.createLevel(seed);
+    renderer.setLevel(level);
+    seedInput.value = level.seed;
+    $('download-json').href = api.levelUrl(level.seed, 'json');
+    $('download-xml').href = api.levelUrl(level.seed, 'xml');
+    const ai = level.entities.filter((e) => e.faction === 'ai').length;
+    $('level-info').textContent =
+      `Seed ${level.seed} · ${level.width}×${level.height} · ${level.rooms.length} Räume · ${ai} KI-Spawns · Generator v${level.generatorVersion}`;
+    const url = new URL(location.href);
+    url.searchParams.set('seed', level.seed);
+    history.replaceState(null, '', url);
+  } catch (err) {
+    levelError.textContent = err.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+seedForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const value = seedInput.value.trim();
+  loadLevel(value === '' ? randomSeed() : value);
+  seedInput.blur(); // give the keys back to the camera
+});
+
+// --- Start ----------------------------------------------------------------------
+
+async function start() {
+  const player = storedPlayer();
+  if (!player?.id) return showNameScreen();
+  try {
+    // The database may have been reset since the name was stored.
+    const current = await api.getPlayer(player.id);
+    if (current.name !== player.name) throw new Error('stale player');
+    enterLevelScreen(current);
+  } catch {
+    showNameScreen();
+  }
+}
+
+start();

@@ -1,5 +1,31 @@
 # The Art of Tenure
 
+## Running the scaffold
+
+Technical scaffold by **Group 4 · Development**. Level layout, spawns and cover are placeholders until Game Design defines them; the stack and data storage are a proposal for the Architect group.
+
+Requires Node.js 22.5 or newer (uses the built-in `node:sqlite`, no native build step).
+
+```sh
+npm install
+npm start          # http://localhost:3000  (PORT and DB_PATH can be set as env vars)
+npm run dev        # same, restarts on file changes
+npm test
+npm run level -- demo both levels   # seed, json|xml|both, output dir
+```
+
+| Path | Content |
+| --- | --- |
+| `shared/` | Code used by browser, server and CLI: seeded RNG, level generator, JSON/XML export, player name rules |
+| `server/` | Express API and SQLite database (`players`, `levels`) |
+| `client/` | Browser client: name input, seed input, isometric canvas view |
+| `scripts/generate-level.js` | Writes a level for a seed as JSON and/or XML |
+| `test/` | `node:test` tests for the generator and the API |
+
+API: `POST /api/players {name}`, `GET /api/players/:id`, `POST /api/levels {seed?}`, `GET /api/levels`, `GET /api/levels/:seed?format=json|xml[&download=1]`, `GET /api/health`.
+
+The same seed always gives the same level for a given `generatorVersion`. Bump `GENERATOR_VERSION` in `shared/levelGenerator.js` whenever a change alters the output for existing seeds. Gameplay is not implemented yet: the client only shows the level with human (blue) and AI (red) spawn markers.
+
 ## Phase 1 definitions
 
 Start with the [root intent](aim/tenure/tenure.aim). The game premise is a satirical browser game about a faculty facing AI-driven job replacement. The model starts in draft so the groups can define the rules and how the game will be built, checked and delivered.
