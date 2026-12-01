@@ -1,0 +1,18 @@
+---
+aim: tenure.release
+kind: intent
+parent: tenure
+nature: process
+status: draft
+owner: "Group 3 — Deployment"
+---
+
+# Release delivery
+
+## Summary
+
+Delivery of a checked version to the shared browser-game environment.
+
+## Requirements
+
+- **RELEASE-URL** — The shared browser-game URL serves the version identified in the release record. — from: proposed by Codex, 2026-12-01

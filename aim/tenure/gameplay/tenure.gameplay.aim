@@ -1,0 +1,18 @@
+---
+aim: tenure.gameplay
+kind: intent
+parent: tenure
+nature: capability
+status: draft
+owner: "Group 5 — Game Design"
+---
+
+# Gameplay
+
+## Summary
+
+The player-facing actions and outcomes within one round.
+
+## Requirements
+
+- **ROUND-OUTCOME** — A player can tell when a round ends and see its outcome. — from: proposed by Codex, 2026-12-01

@@ -1,0 +1,17 @@
+---
+aim: tenure
+kind: intent
+nature: software
+status: draft
+owner: "Group 1 — Architect"
+---
+
+# The Art of Tenure
+
+## Summary
+
+A satirical browser game about a fictional faculty facing AI-driven job replacement.
+
+## Requirements
+
+- **BROWSER-GAME** — A player can complete a round of The Art of Tenure in a browser. — from: proposed by Codex, 2026-12-01

@@ -1,0 +1,18 @@
+---
+aim: tenure.verification
+kind: intent
+parent: tenure
+nature: process
+status: draft
+owner: "Group 7 — Quality Control"
+---
+
+# Release verification
+
+## Summary
+
+The evidence that a release candidate meets the agreed requirements for a playable round.
+
+## Requirements
+
+- **ROUND-CHECK** — Verification records whether a player can complete a round and see the recorded result for the release candidate. — from: proposed by Codex, 2026-12-01
