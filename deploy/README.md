@@ -26,12 +26,12 @@ The placeholder in `deploy/placeholder/` follows these rules, and the real game 
 - Accepts the build args `APP_VERSION` and `SOURCE_REVISION`.
 - Serves `GET /version.json` → `{"version":"<APP_VERSION>","revision":"<SOURCE_REVISION>"}`, and shows the version somewhere in the game.
 - Keeps data that must survive a deployment (e.g. leaderboard) only under `/data`. That directory is a persistent volume, and its path is also in `TENURE_DATA_DIR`.
-- Stays within **192 MB RAM**. The server is small (1 CPU, 1 GB) and shared with other apps.
+- Stays within **192 MB RAM**. The server is small (1 CPU, 1 GB).
 
 ## Server
 
 - Stack in `/root/tenure` on the shared server: `compose.yml`, `Caddyfile`, `deploy.sh`, `.env` (host name only), `state/`, `releases.log`.
-- Caddy terminates HTTPS on port 443 only. Port 80 belongs to another app on the same server, so the certificate is obtained via TLS-ALPN.
+- Caddy terminates HTTPS on port 443 (Let's Encrypt) and redirects port 80, including the bare IP, to the shared URL.
 - The CI key in `authorized_keys` is restricted to `deploy.sh` (forced command). It can only run `deploy <version> <image>`, `rollback` or `status`.
 - Manual use with an admin key: `ssh root@<server> /root/tenure/deploy.sh status|rollback`.
 

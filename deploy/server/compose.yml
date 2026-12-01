@@ -19,9 +19,8 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
-    # Port 80 belongs to another app on this server, so HTTPS certificates are
-    # obtained with the TLS-ALPN challenge on 443 alone.
     ports:
+      - "80:80"
       - "443:443"
       - "443:443/udp"
     environment:
