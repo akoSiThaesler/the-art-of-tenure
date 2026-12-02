@@ -46,9 +46,11 @@ The player-facing actions and outcomes within one round: fighting through rooms,
 - **JAM-NO-SWAP** — While the weapon of the player is jammed, Q does not switch to the other weapon and E picks nothing up, so the jam has to be repaired. — from: proposed by Claude, 2026-12-02
 - **HUD** — While playing, the player sees their health, both weapon places with the held weapon and any jam, the countdown of ROUND-TIME, the rooms cleared out of the rooms in Record RoomPlan and the health of every Ally that is not destroyed. In the final room the player also sees the health of the Server. — from: proposed by Claude, 2026-12-02
 - **LOOK** — Every screen of the game wears Style ServerRoom and is laid out as View GameScreen states. — from [tenure.gameplay#Knowledge:LookReference]
-- **ISO-VIEW** — The play field shows the current room in the isometric 2.5D view the scaffold already draws: every tile is a 2:1 diamond of 64 by 32 pixels, walls and cover stand as raised blocks, and everything is drawn from back to front. The camera keeps the player in view and zooms out where needed, so that the whole room fits in the play field. Pixel art is drawn at whole-pixel scale, never smoothed. — from: jth for Game Design, 2026-12-02: the existing isometric view stays
+- **ISO-VIEW** — The isometric view, the default, shows the current room in the 2.5D view the scaffold already draws: every tile is a 2:1 diamond of 64 by 32 pixels, walls and cover stand as raised blocks, and everything is drawn from back to front. The camera keeps the player in view and zooms out where needed, so that the whole room fits in the play field. Pixel art is drawn at whole-pixel scale, never smoothed. — from: jth for Game Design, 2026-12-02: the existing isometric view stays
+- **FLAT-VIEW** — The flat view shows the current room straight from above on square tiles of 32 by 32 pixels. The back wall is seen face-on as a band that carries the room sign; side and front walls are low edges; cover, shelves, chests and the Server show a short front face. The whole room fits in the play field between the HUD panels. Pixel art is drawn at whole-pixel scale, never smoothed. — from: jth for Game Design, 2026-12-02: the groups want a flat 2D version as well
+- **VIEW-SWITCH** — A control on the page switches between the isometric and the flat view at any time, shows which one is on and keeps the choice for the next round. Both views show the same room, figures, shots and HUD, and switching changes nothing in the round. — from: jth for Game Design, 2026-12-02: the groups want a flat 2D version as well
 - **WALL-CUTAWAY** — A wall or cover block that stands in front of the player, an Ally or an enemy turns half transparent, and every figure keeps a visible outline behind walls, so that nobody is hidden by the view. — from: proposed by Claude, 2026-12-02, adapted from the iso rules in the game design document
-- **ROOM-NAMES** — The name of each room in Record RoomPlan stands on a sign on one of its two back walls and in the page subtitle. — from [tenure.gameplay#Knowledge:LookReference]
+- **ROOM-NAMES** — The name of each room in Record RoomPlan stands on a sign on its back wall (one of the two back walls in the isometric view) and in the page subtitle. — from [tenure.gameplay#Knowledge:LookReference]
 - **SOUND-TOGGLE** — A button on the page switches all sound on and off at any time and shows which is set. — from [tenure.gameplay#Knowledge:LookReference]
 - **CONTROLS-LEGEND** — Under the play field the controls in use are shown as key caps: Move with WASD or the arrow keys, Aim with the mouse, Fire with a left click, and, once they apply, Accuse with Shift, Pick up with E, Switch with Q and Repair with Space. — from [tenure.gameplay#Knowledge:LookReference]
 - **THREAT-RED** (should) — Red appears only on threats: enemy shots, the back-shot aim line, alarms and sabotage warnings. The player and the Allies are drawn in warm colours, enemies and the Server in cold colours such as cyan and white. — from: proposed by Claude, 2026-12-02, adapted from the colour rules in the game design document
@@ -411,12 +413,12 @@ The one page a round is played on.
 - The mark, the game title and a subtitle naming the current room — [reads](aim:tenure.gameplay#Record:RoomPlan)
 - The play field: the current room with its walls, cover and sign, the player, the Allies, the enemies and every shot — [reads](aim:tenure.gameplay#Record:Enemy)
 - The HUD that Requirements HUD lists — [reads](aim:tenure.gameplay#Record:Weapon)
-- The sound button and the controls legend
+- The view switch, the sound button and the controls legend
 - One status line for what is going on now
 
 ### Layout
 
-- The mark stands left of the title, the subtitle under the title, the sound button at the right end of the same row.
+- The mark stands left of the title, the subtitle under the title, the view switch and the sound button at the right end of the same row.
 - The play field sits in a frame under that row and takes the full width.
 - The controls legend runs in one line under the play field, with the status line at its right end.
 
@@ -428,7 +430,7 @@ Look reference: Server Room practice range
 
 ### Summary
 
-A photo of a prototype build, "The Art of the Tenure", showing the Server Room as a practice range, presented in class on 2 December 2026. It is the reference for the colours and page layout of Style ServerRoom and View GameScreen where those leave a detail open. Its straight top-down camera is not: the game keeps the isometric view of ISO-VIEW.
+A photo of a prototype build, "The Art of the Tenure", showing the Server Room as a practice range, presented in class on 2 December 2026. It is the reference for the colours and page layout of Style ServerRoom and View GameScreen where those leave a detail open. Its straight top-down camera is the model for FLAT-VIEW; ISO-VIEW stays the default.
 
 ### Source
 

@@ -29,7 +29,10 @@
   .mark { width: 64px; height: 64px; border: 1px solid var(--line); background: #2a2420; display: grid; place-items: center; }
   .title h1 { margin: 0; font: 800 46px/0.95 'Barlow Condensed', sans-serif; letter-spacing: -0.01em; }
   .title p { margin: 6px 0 0; color: var(--signal); font-size: 21px; }
-  .sound { margin-left: auto; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 20px var(--pixel); padding: 10px 16px; display: flex; gap: 10px; align-items: center; }
+  .views { margin-left: auto; display: flex; border: 1px solid var(--line); }
+  .view { font: 20px var(--pixel); padding: 10px 14px; color: var(--muted); background: var(--panel); }
+  .view.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--signal); }
+  .sound { border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 20px var(--pixel); padding: 10px 16px; display: flex; gap: 10px; align-items: center; }
   .field { position: relative; margin-top: 24px; border: 1px solid var(--line); background: #15191a; padding: 10px; }
   canvas { display: block; width: 1198px; height: 640px; image-rendering: pixelated; }
   .hud { position: absolute; font-size: 18px; color: var(--ink); }
@@ -76,6 +79,9 @@
       </svg>
     </div>
     <div class="title"><h1>The Art of Tenure</h1><p id="subtitle"></p></div>
+    <div class="views" role="group" aria-label="View">
+      <span class="view" id="v-iso">Isometric</span><span class="view" id="v-flat">Flat 2D</span>
+    </div>
     <div class="sound">
       <svg width="16" height="14" viewBox="0 0 16 14" fill="#ece8df"><path d="M0 4h4l5-4v14L4 10H0z"/><path d="M11 3c2 2 2 6 0 8" stroke="#ece8df" stroke-width="1.6" fill="none"/></svg>
       Sound on
@@ -147,10 +153,15 @@ const dpr = window.devicePixelRatio || 1;
 canvas.width = 1198 * dpr; canvas.height = 640 * dpr;
 ctx.imageSmoothingEnabled = false;
 
+const VIEW = new URLSearchParams(location.search).get('view') === 'flat' ? 'flat' : 'iso';
+document.getElementById(VIEW === 'flat' ? 'v-flat' : 'v-iso').classList.add('on');
+const T = 32, BACK_H = 40; // flat view: square tile and face height of the back wall
 const iso = (x, y) => ({ x: (x - y) * TILE_W / 2, y: (x + y) * TILE_H / 2 });
-const minX = iso(0, H - 1).x - TILE_W / 2, maxX = iso(W - 1, 0).x + TILE_W / 2;
-const minY = -WALL_H - 60, maxY = iso(W - 1, H - 1).y + TILE_H;
-const scale = Math.min(1198 / (maxX - minX), 640 / (maxY - minY)) * 0.96;
+const ground = (x, y) => VIEW === 'iso' ? { x: iso(x, y).x, y: iso(x, y).y + TILE_H / 2 } : { x: (x + 0.5) * T, y: (y + 0.5) * T };
+const minX = VIEW === 'iso' ? iso(0, H - 1).x - TILE_W / 2 : 0, maxX = VIEW === 'iso' ? iso(W - 1, 0).x + TILE_W / 2 : W * T;
+const minY = VIEW === 'iso' ? -WALL_H - 60 : -BACK_H - 4, maxY = VIEW === 'iso' ? iso(W - 1, H - 1).y + TILE_H : H * T + 4;
+// The flat room stays between the HUD columns (about 240 px each side).
+const scale = Math.min((VIEW === 'iso' ? 1198 : 1198 - 2 * 244) / (maxX - minX), 640 / (maxY - minY)) * (VIEW === 'iso' ? 0.96 : 0.98);
 ctx.setTransform(scale * dpr, 0, 0, scale * dpr,
   (1198 - (maxX - minX) * scale) / 2 * dpr - minX * scale * dpr,
   (640 - (maxY - minY) * scale) / 2 * dpr - minY * scale * dpr + 14 * dpr);
@@ -175,7 +186,7 @@ const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), M
 function shadow(cx, cy, rx = 12) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(cx, cy, rx, rx / 2, 0, 0, Math.PI * 2); ctx.fill(); }
 
 function person(tx, ty, { coat, ring, glitch, outline }) {
-  const p = iso(tx, ty), cx = p.x, cy = p.y + TILE_H / 2;
+  const { x: cx, y: cy } = ground(tx, ty);
   shadow(cx, cy);
   if (ring) { ctx.strokeStyle = C.cream; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy, 15, 7.5, 0, 0, Math.PI * 2); ctx.stroke(); }
   const draw = (dx, tint) => {
@@ -191,7 +202,7 @@ function person(tx, ty, { coat, ring, glitch, outline }) {
 }
 
 function enemy(tx, ty, kind) {
-  const p = iso(tx, ty), cx = p.x, cy = p.y + TILE_H / 2;
+  const { x: cx, y: cy } = ground(tx, ty);
   if (kind === 'drone') {
     shadow(cx, cy, 9);
     px(cx - 10, cy - 30, 20, 12, C.teal); px(cx - 6, cy - 27, 12, 5, C.machine);
@@ -208,9 +219,9 @@ function enemy(tx, ty, kind) {
 }
 
 function shot(ax, ay, bx, by, kind) {
-  const a = iso(ax, ay), b = iso(bx, by);
+  const a = ground(ax, ay), b = ground(bx, by);
   const color = kind === 'threat' ? C.threat : C.signal;
-  const t = 0.62, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t + TILE_H / 2 - 18;
+  const t = 0.62, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t - 18;
   const ang = Math.atan2(b.y - a.y, b.x - a.x);
   ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath();
   ctx.moveTo(x - Math.cos(ang) * 14, y - Math.sin(ang) * 14); ctx.lineTo(x, y); ctx.stroke();
@@ -231,6 +242,7 @@ const enemies = new Map(scene.enemies.map(([x, y, k]) => [`${x},${y}`, k]));
 const front = new Set();
 for (const key of people.keys()) { const [x, y] = key.split(',').map(Number); for (let dx = 0; dx <= 2; dx++) for (let dy = 0; dy <= 2; dy++) if (dx || dy) front.add(`${x + dx},${y + dy}`); }
 
+if (VIEW === 'iso') {
 for (let depth = 0; depth < W + H - 1; depth++) {
   for (let x = Math.max(0, depth - H + 1); x <= Math.min(depth, W - 1); x++) {
     const y = depth - x, ch = map[y][x], p = iso(x, y), key = `${x},${y}`;
@@ -258,13 +270,66 @@ for (let depth = 0; depth < W + H - 1; depth++) {
 { const p = iso(2, 0); ctx.save(); ctx.translate(p.x + 30, p.y - 6); ctx.transform(1, 0.5, 0, 1, 0, 0);
   ctx.fillStyle = '#1b1d1f'; ctx.fillRect(0, -18, 104, 16); ctx.strokeStyle = C.signal; ctx.strokeRect(0, -18, 104, 16);
   ctx.fillStyle = C.signal; ctx.font = '14px VT323'; ctx.fillText(scene.name, 6, -6); ctx.restore(); }
+} else {
+  drawFlat();
+}
+
+// Flat 2D view (FLAT-VIEW): straight from above, back wall face-on, short front faces on tall things.
+function flatBlock(tx, ty, w, h, rise, [top, face], edge, alpha = 1) {
+  const X = tx * T, Y = ty * T;
+  ctx.globalAlpha = alpha;
+  px(X, Y + h * T - rise, w * T, rise, face);
+  px(X, Y - rise, w * T, h * T, top);
+  if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.strokeRect(X + 0.5, Y - rise + 0.5, w * T - 1, h * T - 1); }
+  ctx.globalAlpha = 1;
+}
+function drawFlat() {
+  const frontFlat = new Set();
+  for (const key of people.keys()) { const [x, y] = key.split(',').map(Number); for (let dx = -1; dx <= 1; dx++) for (let dy = 1; dy <= 2; dy++) frontFlat.add(`${x + dx},${y + dy}`); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const ch = map[y][x];
+    if (ch === '#') continue;
+    px(x * T, y * T, T, T, C.floor[(x + y) % 2]);
+    ctx.strokeStyle = C.floorEdge; ctx.lineWidth = 1; ctx.strokeRect(x * T + 0.5, y * T + 0.5, T - 1, T - 1);
+    if (ch === 'E' || ch === 'X') px(x * T, y * T, T, T, ch === 'X' ? 'rgba(242,182,50,0.35)' : 'rgba(143,163,163,0.25)');
+  }
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const ch = map[y][x], key = `${x},${y}`;
+      if (ch === '#') {
+        if (y === 0) { flatBlock(x, y, 1, 1, BACK_H, [C.wall[0], C.wall[1]]); px(x * T, y * T + T - BACK_H, T, 2, C.wallEdge); }
+        else if (x === 0 || x === W - 1 || y === H - 1) flatBlock(x, y, 1, 1, 6, [C.wall[0], C.wall[2]], null, 0.95);
+        else flatBlock(x, y, 1, 1, 26, ['#6b5a44', '#463a30'], '#8a7457', frontFlat.has(key) ? 0.4 : 1);
+      }
+      if (ch === 'c') flatBlock(x, y, 1, 1, scene.room === 5 ? 36 : 12, scene.room === 5 ? [C.rack[0], C.rack[2]] : [C.cover[0], C.cover[2]], scene.room === 5 ? '#4fd1d955' : null, frontFlat.has(key) ? 0.45 : 1);
+      if (ch === 'T') flatBlock(x, y, 1, 1, 8, ['#a07b3c', '#644c25'], C.signal);
+      if (ch === 'S' && map[y - 1]?.[x] !== 'S' && map[y][x - 1] !== 'S') {
+        const down = scene.serverDown;
+        flatBlock(x, y, 2, 2, 56, down ? ['#3b4548', '#232a2c'] : ['#3a5a60', '#1c2b2f'], down ? null : C.machine);
+        if (!down) for (let i = 0; i < 4; i++) px(x * T + 8, y * T + 2 * T - 50 + i * 12, 2 * T - 16, 2, i % 2 ? C.machine : C.signal);
+        else px(x * T + 8, y * T - 40, 2 * T - 16, 3, C.threat);
+      }
+    }
+    for (let x = 0; x < W; x++) {
+      const key = `${x},${y}`;
+      if (enemies.has(key)) enemy(x, y, enemies.get(key));
+      const who = people.get(key);
+      if (who) person(x, y, who.player
+        ? { coat: C.faculty, ring: true }
+        : { coat: [C.cream, '#c9a46a', '#d98a4e'][who.ally], glitch: scene.glitch?.includes(who.ally) });
+    }
+  }
+  // Room sign on the back wall (ROOM-NAMES).
+  px(2 * T + 6, 2, 112, 18, '#1b1d1f'); ctx.strokeStyle = C.signal; ctx.strokeRect(2 * T + 6.5, 2.5, 111, 17);
+  ctx.fillStyle = C.signal; ctx.font = '15px VT323'; ctx.fillText(scene.name, 2 * T + 12, 15);
+}
 
 for (const s of scene.shots ?? []) shot(...s);
 if (scene.ring) {
-  const c = iso(12, 10);
+  const c = VIEW === 'iso' ? iso(12, 10) : { x: 12 * T, y: 10 * T + 4 };
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2, r = 150;
-    const x = c.x + Math.cos(a) * r, y = c.y - 20 + Math.sin(a) * r / 2;
+    const x = c.x + Math.cos(a) * (VIEW === 'iso' ? r : 104), y = c.y - 20 + Math.sin(a) * (VIEW === 'iso' ? r / 2 : 104);
     px(x - 3, y - 3, 6, 6, C.threat); px(x - 1, y - 1, 2, 2, '#ff8a8d');
   }
 }
