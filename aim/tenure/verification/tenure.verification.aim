@@ -15,4 +15,9 @@ The evidence that a release candidate meets the agreed requirements for a playab
 
 ## Requirements
 
-- **ROUND-CHECK** — Verification records whether a player can complete a round and see the recorded result for the release candidate. — from: proposed by Codex, 2026-12-01
+- **ROUND-CHECK** — Verification records whether a player can complete a round and see the recorded result for the release candidate. — from: proposed by Claude, 2026-12-01
+- **WIN-CASE** — One recorded case clears all rooms, destroys the Server, sees the win outcome and finds the result in the leaderboard. — from: proposed by Claude, 2026-12-01
+- **LOSS-CASE** — One recorded case lets the player's health reach zero before the final room and sees the loss outcome and no Server destruction. — from: proposed by Claude, 2026-12-01
+- **JAM-CASE** — One recorded case shows the Impostor jamming the player's weapon after the stated tell, no shot being fired while it is jammed and the weapon firing again after each of the three repair ways in the stated time. — from: proposed by Claude, 2026-12-01
+- **SABOTAGE-CASE** — For each action in the gameplay Record Sabotage one recorded case shows its tell, its effect and its end with the stated tell time, effect time and effect size, and shows that a damaging Hit on the Impostor during the tell cancels it. — from: proposed by Claude, 2026-12-01
+- **IMPOSTOR-CASE** — One recorded case shows that a Hit on the Impostor ends its sabotage and that a Hit on a genuine Ally costs the player health. — from: proposed by Claude, 2026-12-01

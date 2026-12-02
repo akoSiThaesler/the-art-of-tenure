@@ -10,8 +10,21 @@ owner: "Group 1 — Architect"
 
 ## Summary
 
-A satirical browser game about a fictional faculty facing AI-driven job replacement.
+A satirical top-down browser shooter in the style of Soul Knight. The player is a faculty member who fights through the rooms of a university to destroy the AI server that is replacing the faculty. One of the colleagues who fight alongside the player is secretly an AI impostor.
+
+Shared terms used by all child intents:
+
+- **Round** — one run from the start of play to a win or a loss.
+- **Room** — one enclosed area of a round with enemies. The last room holds the Server.
+- **Server** — the AI server the player must destroy. It has health.
+- **Ally** — a colleague who fights alongside the player. Exactly one Ally per round is the Impostor.
+- **Impostor** — the Ally who secretly works for the Server.
+- **Hit** — a shot that reaches an enemy, the Server or an Ally and reduces its health.
 
 ## Requirements
 
-- **BROWSER-GAME** — A player can complete a round of The Art of Tenure in a browser. — from: proposed by Codex, 2026-12-01
+- **BROWSER-GAME** — A player can play a complete round in a browser, without installing anything, from start to win or loss. — from: proposed by Claude, 2026-12-01
+- **SHOOTER** — The player moves, aims and fires in real time and sees every shot and every Hit. — from: proposed by Claude, 2026-12-01
+- **DESTROY-SERVER** — A round is won only when the player destroys the Server. — from: proposed by Claude, 2026-12-01
+- **FRESH-ROUNDS** — Two rounds differ in room layout, enemy mix and which Ally is the Impostor. — from: proposed by Claude, 2026-12-01
+- **IMPOSTOR-KEPT** — The Impostor stays part of every round: it is hidden at the start, it sabotages, and the player can expose it. — from: proposed by Claude, 2026-12-01
