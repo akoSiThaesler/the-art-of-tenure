@@ -27,7 +27,7 @@ The player-facing actions and outcomes within one round: fighting through rooms,
 - **LEVEL-CURVE** — The rooms follow the idea in Record RoomPlan: learn, first doubt, loss of sight, hardest fight and last chance to accuse, finale. There is no fight until the player has entered a room and its entrance has closed. — from: proposed by Claude, 2026-12-02
 - **ROOM-LOCK** — The exit of a room opens only after all its enemies are defeated. Clearing a room gives the player the heal in Record Tuning, up to the maximum health. — from: proposed by Claude, 2026-12-02
 - **SERVER-LAST** — The Server is in the final room and can take damage only there. Its health is always visible. It fires a ring of shots and calls two drones once at half health, with the values in Record Tuning. — from: proposed by Claude, 2026-12-02
-- **WEAPON-CHOICE** — The player starts with the red-pen and finds the other weapons of Record Weapon in the chests of rooms 2 and 3. At most two weapons are carried: E picks up and replaces the held weapon if both places are full, Q switches. Ammunition is unlimited. — from: proposed by Claude, 2026-12-02
+- **WEAPON-CHOICE** — The player starts with the red-pen and finds the other weapons of Record Weapon in the chests of rooms 2 and 3. At most two weapons are carried: E picks up and replaces the held weapon if both places are full, Q switches; neither works while the held weapon is jammed (JAM-NO-SWAP). Ammunition is unlimited. — from: proposed by Claude, 2026-12-02
 - **ALLIES** — Three Allies enter the round with the player, follow them and shoot at the nearest enemy with the values in Record Tuning. Enemies attack the player and not the Allies. — from: proposed by Claude, 2026-12-02
 - **IMPOSTOR-ONE** — Exactly one Ally is the Impostor. Nothing on screen marks it as such until it is exposed, other than the tells. Until then it fights like the other Allies. — from: proposed by Claude, 2026-12-02
 - **IMPOSTOR-SABOTAGE** — While hidden, the Impostor sabotages the player with the actions in Record Sabotage, using exactly the values stated there. Every sabotage starts with a tell: for the stated tell time the sprite of the Impostor glitches and the warning of the sabotage is shown. A damaging Hit on the Impostor during the tell cancels the sabotage. A cancelled sabotage counts as started. — from: proposed by Claude, 2026-12-02
@@ -40,9 +40,19 @@ The player-facing actions and outcomes within one round: fighting through rooms,
 - **JAM-REPAIR** — A jammed weapon of the player is repaired in one of three ways stated in Record RepairWay: minigame, wait or mash. The player chooses the way, can switch at any time without losing the progress of the other ways and sees the progress. A jammed Ally repairs itself after the ally-jam repair time in Record Tuning. — from: proposed by Claude, 2026-12-01
 - **REPAIR-TRADEOFF** — The repair ways differ as stated in Record RepairWay: the minigame is the fastest for a player who hits, the mash needs no skill but locks movement and waiting is slow but lets the player move. During a repair enemies keep acting. — from: proposed by Claude, 2026-12-01
 - **FRIENDLY-RISK** — The Impostor starts at least the minimum number of sabotages in Record Tuning before the final room. While it is alive and has started fewer, the exit to the final room stays closed and it sabotages as soon as the pace rules allow. — from: proposed by Claude, 2026-12-02
-- **SATIRE** — The enemies, weapons, messages and Allies make fun of university life and AI hype. They do not depict real people, except for the friendly portrait in EASTER-EGG, which is shown without a name. The Server comments on the round in the tone of a cheerful administration email. — from: proposed by Claude, 2026-12-02
+- **SATIRE** — The enemies, weapons, messages and Allies make fun of university life and AI hype. They do not depict real people. The Server comments on the round in the tone of a cheerful administration email. — from: proposed by Claude, 2026-12-02
 - **VERSION-PLACE** — The start screen and the outcome screen show the running version identifier in the footer. — from: proposed by Claude, 2026-12-02
-- **EASTER-EGG** — Three Hits on the coffee machine in room 1 grant provisional tenure: the pixel-art portrait design/easter-egg/portrait.png rises as steam, says "Tenure granted. Provisionally." and bursts into confetti. The player gets a golden mortarboard and a rubber duck named Reviewer 2 that follows them until the round ends and says "Minor revisions." after each cleared room. The portrait is one exchangeable image file. It works once per round, gives no advantage and has no hint in the game. — from: proposed by Claude, 2026-12-02
+- **KITCHEN-PROPS** (should) — The props of the faculty kitchen may answer Hits with a short animation of their own, which may leave cosmetic marks on the player and the group until the round ends. None of it changes the round: no health, damage, time, weapon, sabotage or result. — from: Group 5 — Game Design, 2026-12-02
+- **JAM-NO-SWAP** — While the weapon of the player is jammed, Q does not switch to the other weapon and E picks nothing up, so the jam has to be repaired. — from: proposed by Claude, 2026-12-02
+- **HUD** — While playing, the player sees their health, both weapon places with the held weapon and any jam, the countdown of ROUND-TIME, the rooms cleared out of the rooms in Record RoomPlan and the health of every Ally that is not destroyed. In the final room the player also sees the health of the Server. — from: proposed by Claude, 2026-12-02
+- **LOOK** — Every screen of the game wears Style ServerRoom and is laid out as View GameScreen states. — from [tenure.gameplay#Knowledge:LookReference]
+- **ISO-VIEW** — The play field shows the current room in the isometric 2.5D view the scaffold already draws: every tile is a 2:1 diamond of 64 by 32 pixels, walls and cover stand as raised blocks, and everything is drawn from back to front. The camera keeps the player in view and zooms out where needed, so that the whole room fits in the play field. Pixel art is drawn at whole-pixel scale, never smoothed. — from: jth for Game Design, 2026-12-02: the existing isometric view stays
+- **WALL-CUTAWAY** — A wall or cover block that stands in front of the player, an Ally or an enemy turns half transparent, and every figure keeps a visible outline behind walls, so that nobody is hidden by the view. — from: proposed by Claude, 2026-12-02, adapted from the iso rules in the game design document
+- **ROOM-NAMES** — The name of each room in Record RoomPlan stands on a sign on one of its two back walls and in the page subtitle. — from [tenure.gameplay#Knowledge:LookReference]
+- **SOUND-TOGGLE** — A button on the page switches all sound on and off at any time and shows which is set. — from [tenure.gameplay#Knowledge:LookReference]
+- **CONTROLS-LEGEND** — Under the play field the controls in use are shown as key caps: Move with WASD or the arrow keys, Aim with the mouse, Fire with a left click, and, once they apply, Accuse with Shift, Pick up with E, Switch with Q and Repair with Space. — from [tenure.gameplay#Knowledge:LookReference]
+- **THREAT-RED** (should) — Red appears only on threats: enemy shots, the back-shot aim line, alarms and sabotage warnings. The player and the Allies are drawn in warm colours, enemies and the Server in cold colours such as cyan and white. — from: proposed by Claude, 2026-12-02, adapted from the colour rules in the game design document
+- **TELL-SOUND** (should) — Every tell of the Impostor plays the sound of its sabotage besides its warning, so that a player who looks away still notices it. A false tell alone plays no sound. — from: proposed by Claude, 2026-12-02, adapted from the sound concept in the game design document
 
 ## Record: Tuning
 
@@ -357,3 +367,83 @@ threatBudget: integer required min(0)
   - name: "Server room"
   - idea: "Arena. Racks protect from the rings of the Server."
   - threatBudget: 0
+
+## Style: ServerRoom
+
+### Summary
+
+A dark, quiet pixel-art university taken over by machines, seen from above: cold teal-grey rooms, warm people, amber for signs and hazards, red kept for threats.
+
+### Palette
+
+- page: near-black charcoal around the play field
+- floor: dark slate teal with a slightly lighter tile grid
+- wall: grey teal with pale cyan edges
+- faculty: warm orange and cream, for the player and the Allies
+- machine: cyan and teal, for enemies and the Server
+- signal: amber yellow, for the mark, the subtitle, hazard stripes and door lights
+- threat: red, only as THREAT-RED allows
+- ink: off-white, for the title and the key caps
+
+### Type
+
+- title: heavy condensed sans serif with tight spacing, in ink
+- label: pixel monospace, for the subtitle, wall signs, the legend and buttons
+
+### Shape
+
+- panel: square corners and a thin outline, no glow
+- keycap: a key name inside a thin outlined box
+- marker: a pale ring under the player
+
+### Mark
+
+- reticle: a crosshair in signal amber inside a dark square tile with a thin outline
+
+## View: GameScreen
+
+### Summary
+
+The one page a round is played on.
+
+### Display
+
+- The mark, the game title and a subtitle naming the current room — [reads](aim:tenure.gameplay#Record:RoomPlan)
+- The play field: the current room with its walls, cover and sign, the player, the Allies, the enemies and every shot — [reads](aim:tenure.gameplay#Record:Enemy)
+- The HUD that Requirements HUD lists — [reads](aim:tenure.gameplay#Record:Weapon)
+- The sound button and the controls legend
+- One status line for what is going on now
+
+### Layout
+
+- The mark stands left of the title, the subtitle under the title, the sound button at the right end of the same row.
+- The play field sits in a frame under that row and takes the full width.
+- The controls legend runs in one line under the play field, with the status line at its right end.
+
+## Knowledge: LookReference
+
+### Label
+
+Look reference: Server Room practice range
+
+### Summary
+
+A photo of a prototype build, "The Art of the Tenure", showing the Server Room as a practice range, presented in class on 2 December 2026. It is the reference for the colours and page layout of Style ServerRoom and View GameScreen where those leave a detail open. Its straight top-down camera is not: the game keeps the isometric view of ISO-VIEW.
+
+### Source
+
+The photo cropped to the game page, kept as docs/look/server-room-practice-range.jpg in the repository.
+
+## Knowledge: GameDesignDocument
+
+### Label
+
+Game Design Doc – ROOT ACCESS
+
+### Summary
+
+A first game design draft, signed by Matilda: an online multiplayer social-deduction shooter with terminals, scanners, airlock votes, dual-use items, a seeded level pipeline, art, sound and playtest plans. It is the idea pool for a later multiplayer version; where it differs from this intent, this intent holds.
+
+### Source
+
+The draft dated 1 December 2026, kept as the file Anforderungen in the repository root.
