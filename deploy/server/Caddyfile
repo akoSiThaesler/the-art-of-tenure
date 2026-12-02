@@ -1,0 +1,11 @@
+{$TENURE_HOST} {
+	encode zstd gzip
+	header -Server
+	header /version.json Cache-Control "no-store"
+	reverse_proxy game:8080
+}
+
+# The bare IP and any other name on port 80 lead to the shared URL.
+http:// {
+	redir https://{$TENURE_HOST}{uri} permanent
+}

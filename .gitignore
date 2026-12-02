@@ -3,3 +3,6 @@ data/
 levels/
 *.log
 .env
+*.key
+*.pem
+id_*
