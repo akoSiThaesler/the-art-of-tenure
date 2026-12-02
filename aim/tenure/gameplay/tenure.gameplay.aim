@@ -15,21 +15,34 @@ The player-facing actions and outcomes within one round: fighting through rooms,
 
 ## Requirements
 
-- **ROUND-OUTCOME** — A round ends exactly when the Server is destroyed (win) or the player's health reaches zero (loss). The player then sees the outcome, the round time and the rooms cleared. — from: proposed by Claude, 2026-12-01
-- **MOVE-AIM-FIRE** — The player moves with the keyboard, aims at the pointer and fires on a click. A shot appears on screen and ends at the first enemy, Ally, wall or Server it reaches. — from: proposed by Claude, 2026-12-01
-- **HIT-FEEDBACK** — A Hit reduces the target's health by the weapon's damage and is shown at once, by a flash and a changed health bar. — from: proposed by Claude, 2026-12-01
-- **ROOM-LOCK** — The exit of a room opens only after all its enemies are defeated. — from: proposed by Claude, 2026-12-01
-- **SERVER-LAST** — The Server is in the final room and can take damage only there. Its health is always visible. — from: proposed by Claude, 2026-12-01
-- **WEAPON-CHOICE** — The player starts with one weapon, finds more as drops from defeated enemies or in chests, and carries at most two at a time. Weapons differ in damage and rate of fire. — from: proposed by Claude, 2026-12-01
-- **ALLIES** — Two to four Allies enter the round with the player and shoot at enemies on their own. — from: proposed by Claude, 2026-12-01
-- **IMPOSTOR-ONE** — Exactly one Ally is the Impostor. Nothing on screen marks it as such until it is exposed. — from: proposed by Claude, 2026-12-01
-- **IMPOSTOR-SABOTAGE** — While hidden, the Impostor sabotages the player with the actions in Record Sabotage, using exactly the values stated there. Every sabotage starts with a tell: for the stated tell time the Impostor's sprite glitches and the sabotage's own warning is shown. A damaging Hit on the Impostor during the tell cancels the sabotage. — from: proposed by Claude, 2026-12-01
+- **FIRST-PLAYABLE** — The first playable version is for one player with computer-controlled Allies. It uses the Sabotage rows with firstPlayable true. Multiplayer is a later version. — from: Group 5 — Game Design, 2026-12-02
+- **ROUND-OUTCOME** — A round ends at the first of these: the Server is destroyed (win), the health of the player reaches zero (loss) or the round time reaches the time limit in Record Tuning (loss). If the Server is destroyed at the same moment as a loss would occur, the round is won. The player then sees the outcome and its reason, the round time, the rooms cleared and which Ally was the Impostor. — from: proposed by Claude, 2026-12-02
+- **ROUND-TIME** — Round time is the play time plus the accusation penalties. The remaining time is always visible, as the countdown to the decision of the tenure committee. — from: proposed by Claude, 2026-12-02
+- **MOVE-AIM-FIRE** — The player moves with WASD or the arrow keys, aims at any point with the pointer and fires with the left mouse button. Every shot appears on screen, flies in a straight line and ends at the first wall, cover or valid target it reaches. — from: proposed by Claude, 2026-12-02
+- **TARGETS** — Valid targets are enemies, the Server in the final room and the coffee machine. Allies are valid targets only while the player holds Shift. Without Shift, shots of the player pass through Allies, so nobody is accused by accident. — from: proposed by Claude, 2026-12-02
+- **HIT-RULE** — A Hit counts when a shot touches the body of a valid target, once per shot and target. It reduces the health of an enemy, the Server or an Ally by the damage of the shot. Touching a wall, cover or a target that is not valid is no Hit. The coffee machine counts shots and has no health. Shots of Allies and enemies never damage their own side; back-shot is the only exception. — from: proposed by Claude, 2026-12-02
+- **HIT-FEEDBACK** — A Hit is shown at once, by a flash and a changed health bar. — from: proposed by Claude, 2026-12-02
+- **ROOM-ORDER** — A round has the rooms of Record RoomPlan in order. Each room is filled with enemies whose threat adds up to its budget, from enemies allowed from that room on. The map variant of each room, the enemy mix, the enemy spawns and the Impostor are drawn anew each round. — from: proposed by Claude, 2026-12-02
+- **ROOM-MAPS** — Every room uses one of its map variants in design/rooms/rooms.json, drawn at random and mirrored top to bottom at random. Enemies start on different marked enemy spawns, at least six tiles from the entrance. The exit of a room leads to the entrance of the next one and the group arrives together. In the final room the spawns are used only by the drones of the Server. — from: proposed by Claude, 2026-12-02
+- **LEVEL-CURVE** — The rooms follow the idea in Record RoomPlan: learn, first doubt, loss of sight, hardest fight and last chance to accuse, finale. There is no fight until the player has entered a room and its entrance has closed. — from: proposed by Claude, 2026-12-02
+- **ROOM-LOCK** — The exit of a room opens only after all its enemies are defeated. Clearing a room gives the player the heal in Record Tuning, up to the maximum health. — from: proposed by Claude, 2026-12-02
+- **SERVER-LAST** — The Server is in the final room and can take damage only there. Its health is always visible. It fires a ring of shots and calls two drones once at half health, with the values in Record Tuning. — from: proposed by Claude, 2026-12-02
+- **WEAPON-CHOICE** — The player starts with the red-pen and finds the other weapons of Record Weapon in the chests of rooms 2 and 3. At most two weapons are carried: E picks up and replaces the held weapon if both places are full, Q switches. Ammunition is unlimited. — from: proposed by Claude, 2026-12-02
+- **ALLIES** — Three Allies enter the round with the player, follow them and shoot at the nearest enemy with the values in Record Tuning. Enemies attack the player and not the Allies. — from: proposed by Claude, 2026-12-02
+- **IMPOSTOR-ONE** — Exactly one Ally is the Impostor. Nothing on screen marks it as such until it is exposed, other than the tells. Until then it fights like the other Allies. — from: proposed by Claude, 2026-12-02
+- **IMPOSTOR-SABOTAGE** — While hidden, the Impostor sabotages the player with the actions in Record Sabotage, using exactly the values stated there. Every sabotage starts with a tell: for the stated tell time the sprite of the Impostor glitches and the warning of the sabotage is shown. A damaging Hit on the Impostor during the tell cancels the sabotage. A cancelled sabotage counts as started. — from: proposed by Claude, 2026-12-02
+- **FALSE-TELL** — During each tell of the Impostor one random genuine Ally glitches at the same time and for the same duration. Between tells a random genuine Ally glitches alone for the time and at the interval in Record Tuning. The Impostor never glitches without a tell. The player therefore has to compare several sabotages to be sure. — from: proposed by Claude, 2026-12-02
+- **STRATEGIC-DECISION** — The player decides in each room whether to trust all Allies, interrupt a suspect with a Hit, or accuse one by destroying it. Trust keeps the firepower and risks sabotage. A wrong accusation costs an Ally, health and time. — from: proposed by Claude, 2026-12-02
+- **ACCUSE-UNLOCK** — Shift has no effect before the first tell of the round begins. — from: proposed by Claude, 2026-12-02
+- **IMPOSTOR-EXPOSE** — Accusing means destroying an Ally. Destroying the Impostor ends its sabotages and is announced. Destroying a genuine Ally removes that Ally, costs the health in Record Tuning and adds the penalty to the round time. A Hit that does not destroy an Ally has neither consequence. — from: proposed by Claude, 2026-12-02
 - **SABOTAGE-PACE** — The Impostor first sabotages no earlier than the first-sabotage second of a round, never has more than the allowed number of sabotages active, waits the gap between two sabotages and waits an action's own cooldown before using it again. An action is used at most its maximum per round and not before its first room. All of these values are in Record Tuning and Record Sabotage. — from: proposed by Claude, 2026-12-01
 - **WEAPON-JAM** — The Impostor can jam the weapon of the player or of an Ally (Sabotage rows weapon-jam and ally-jam). A jammed weapon cannot fire and is shown as jammed. A jammed Ally stops shooting. — from: proposed by Claude, 2026-12-01
 - **JAM-REPAIR** — A jammed weapon of the player is repaired in one of three ways stated in Record RepairWay: minigame, wait or mash. The player chooses the way, can switch at any time without losing the progress of the other ways and sees the progress. A jammed Ally repairs itself after the ally-jam repair time in Record Tuning. — from: proposed by Claude, 2026-12-01
 - **REPAIR-TRADEOFF** — The repair ways differ as stated in Record RepairWay: the minigame is the fastest for a player who hits, the mash needs no skill but locks movement and waiting is slow but lets the player move. During a repair enemies keep acting. — from: proposed by Claude, 2026-12-01
-- **IMPOSTOR-EXPOSE** — The player decides whom to shoot. A Hit that destroys the Impostor ends its sabotage and is announced. A Hit that destroys a genuine Ally removes that Ally and costs the player health. — from: proposed by Claude, 2026-12-01
-- **FRIENDLY-RISK** — The Impostor sabotages at least the minimum number of times in Record Tuning before the final room, so that the player sees at least that many tells. If a round would reach the final room with fewer, the Impostor sabotages as soon as the pace rules allow. — from: proposed by Claude, 2026-12-01
+- **FRIENDLY-RISK** — The Impostor starts at least the minimum number of sabotages in Record Tuning before the final room. While it is alive and has started fewer, the exit to the final room stays closed and it sabotages as soon as the pace rules allow. — from: proposed by Claude, 2026-12-02
+- **SATIRE** — The enemies, weapons, messages and Allies make fun of university life and AI hype. They do not depict real people, except for the friendly portrait in EASTER-EGG, which is shown without a name. The Server comments on the round in the tone of a cheerful administration email. — from: proposed by Claude, 2026-12-02
+- **VERSION-PLACE** — The start screen and the outcome screen show the running version identifier in the footer. — from: proposed by Claude, 2026-12-02
+- **EASTER-EGG** — Three Hits on the coffee machine in room 1 grant provisional tenure: the pixel-art portrait design/easter-egg/portrait.png rises as steam, says "Tenure granted. Provisionally." and bursts into confetti. The player gets a golden mortarboard and a rubber duck named Reviewer 2 that follows them until the round ends and says "Minor revisions." after each cleared room. The portrait is one exchangeable image file. It works once per round, gives no advantage and has no hint in the game. — from: proposed by Claude, 2026-12-02
 
 ## Record: Tuning
 
@@ -51,15 +64,11 @@ value: integer required min(0)
 - **allyMaxHealth** — Health points of every Ally, the Impostor included.
   - value: 60
 - **serverMaxHealth** — Health points of the Server.
-  - value: 2000
+  - value: 1500
 - **wrongAccusationDamage** — Health points the player loses when a Hit destroys a genuine Ally.
-  - value: 25
-- **gruntHealth** — Health points of a grunt, the basic enemy.
-  - value: 20
-- **gruntContactDamage** — Health points a grunt takes from the player on contact, at most once per second.
+  - value: 40
+- **moveSpeedTilesPerSec** — Movement speed of the player in tiles per second.
   - value: 5
-- **moveSpeedPxPerSec** — Movement speed of the player in pixels per second. One tile is 32 pixels.
-  - value: 160
 - **allyJamRepairSeconds** — Seconds until a jammed Ally weapon works again.
   - value: 10
 - **firstSabotageSecond** — Seconds after the round start before the first sabotage may begin.
@@ -70,6 +79,26 @@ value: integer required min(0)
   - value: 1
 - **minSabotagesBeforeFinal** — Sabotages the Impostor must have started before the player enters the final room.
   - value: 2
+- **timeLimitSeconds** — Round time at which the round is lost.
+  - value: 600
+- **wrongAccusationSeconds** — Seconds added to the round time for a wrong accusation.
+  - value: 60
+- **roomClearHeal** — Health points the player regains for a cleared room.
+  - value: 15
+- **allyDamage** — Damage of an Ally shot.
+  - value: 4
+- **allyShotsPerSecond** — Shots of an Ally per second.
+  - value: 2
+- **falseTellSeconds** — Duration of the glitch of a genuine Ally.
+  - value: 1
+- **falseTellIntervalSeconds** — Seconds between two false tells in the group.
+  - value: 15
+- **serverRingShots** — Shots in one ring of the Server.
+  - value: 8
+- **serverRingDamage** — Damage of one ring shot.
+  - value: 8
+- **serverRingIntervalSeconds** — Seconds between two rings.
+  - value: 3
 
 ## Record: Sabotage
 
@@ -89,6 +118,7 @@ cooldownSeconds: integer required min(0)
 firstRoom: integer required min(1)
 maxPerRound: integer required min(1)
 finalRoomOnly: boolean required
+firstPlayable: boolean required
 ```
 
 ### Rows
@@ -102,6 +132,7 @@ finalRoomOnly: boolean required
   - firstRoom: 2
   - maxPerRound: 6
   - finalRoomOnly: false
+  - firstPlayable: true
 - **ally-jam** — The weapon of one random genuine Ally cannot fire for the ally jam repair time in Record Tuning.
   - target: ally_weapon
   - endsBy: time
@@ -111,6 +142,7 @@ finalRoomOnly: boolean required
   - firstRoom: 2
   - maxPerRound: 4
   - finalRoomOnly: false
+  - firstPlayable: false
 - **server-repair** — The Server regains 150 health points evenly over the effect time. The repair beam from the Impostor to the Server is visible. The effect stops when the Impostor is destroyed.
   - target: server
   - endsBy: time
@@ -120,6 +152,7 @@ finalRoomOnly: boolean required
   - firstRoom: 1
   - maxPerRound: 3
   - finalRoomOnly: true
+  - firstPlayable: false
 - **exit-lock** — The open exit of the current room closes and cannot be passed for the effect time. The player may keep fighting.
   - target: exit_door
   - endsBy: time
@@ -129,6 +162,7 @@ finalRoomOnly: boolean required
   - firstRoom: 2
   - maxPerRound: 3
   - finalRoomOnly: false
+  - firstPlayable: true
 - **back-shot** — One shot from the Impostor hits the player for 15 health points. A red aim line from the Impostor to the player is visible during the tell.
   - target: player_health
   - endsBy: instant
@@ -138,6 +172,7 @@ finalRoomOnly: boolean required
   - firstRoom: 3
   - maxPerRound: 4
   - finalRoomOnly: false
+  - firstPlayable: true
 - **blackout** — The screen is dark except a circle with a radius of 3 tiles around the player. Enemies and the Server stay visible only inside the circle.
   - target: screen
   - endsBy: time
@@ -147,6 +182,7 @@ finalRoomOnly: boolean required
   - firstRoom: 3
   - maxPerRound: 2
   - finalRoomOnly: false
+  - firstPlayable: false
 - **enemy-call** — Three grunts appear at the doors of the current room. Allowed only while the room still has enemies. A siren sounds during the tell.
   - target: enemies
   - endsBy: instant
@@ -156,6 +192,7 @@ finalRoomOnly: boolean required
   - firstRoom: 2
   - maxPerRound: 3
   - finalRoomOnly: false
+  - firstPlayable: false
 - **scramble-controls** — The four movement keys are reversed. Aim and fire are not changed.
   - target: player_controls
   - endsBy: time
@@ -165,6 +202,7 @@ finalRoomOnly: boolean required
   - firstRoom: 4
   - maxPerRound: 2
   - finalRoomOnly: false
+  - firstPlayable: false
 
 ## Record: RepairWay
 
@@ -201,3 +239,121 @@ decayPressesPerSecond: integer min(0)
   - movementAllowed: false
   - pressesRequired: 25
   - decayPressesPerSecond: 2
+
+## Record: Weapon
+
+### Summary
+
+The weapons of the player. Damage is per pellet.
+
+### Schema
+
+```schema
+id: string required unique key
+damage: integer required min(1)
+pellets: integer required min(1)
+shotsPerSecond: decimal required min(0)
+rangeTiles: integer required min(1)
+```
+
+### Rows
+
+- **red-pen** — Starting weapon, precise and reliable.
+  - damage: 10
+  - pellets: 1
+  - shotsPerSecond: 4
+  - rangeTiles: 12
+- **chalk-shotgun** — Strong up close.
+  - damage: 8
+  - pellets: 6
+  - shotsPerSecond: 1.2
+  - rangeTiles: 5
+- **citation-gun** — Fast, with light single shots.
+  - damage: 5
+  - pellets: 1
+  - shotsPerSecond: 10
+  - rangeTiles: 9
+
+## Record: Enemy
+
+### Summary
+
+The enemies. An attack happens at most once per attack interval.
+
+### Schema
+
+```schema
+id: string required unique key
+attack: enum(contact, shot) required
+health: integer required min(1)
+damage: integer required min(1)
+attackSeconds: decimal required min(0)
+speedTilesPerSec: decimal required min(0)
+threat: integer required min(1)
+firstRoom: integer required min(1)
+```
+
+### Rows
+
+- **grunt** — The auto-grader. Runs at the player and damages them on contact.
+  - attack: contact
+  - health: 20
+  - damage: 5
+  - attackSeconds: 1.0
+  - speedTilesPerSec: 3
+  - threat: 1
+  - firstRoom: 1
+- **drone** — The chatbot drone. Keeps its distance and shoots confident nonsense.
+  - attack: shot
+  - health: 30
+  - damage: 6
+  - attackSeconds: 1.5
+  - speedTilesPerSec: 2.5
+  - threat: 2
+  - firstRoom: 2
+- **slide-bot** — A slow projector robot that is hard to stop.
+  - attack: contact
+  - health: 100
+  - damage: 15
+  - attackSeconds: 1.5
+  - speedTilesPerSec: 1.5
+  - threat: 4
+  - firstRoom: 3
+
+## Record: RoomPlan
+
+### Summary
+
+The rooms of a round in order. The final room starts with no enemies besides the Server.
+
+### Schema
+
+```schema
+number: integer required unique key
+name: string required
+idea: string required
+threatBudget: integer required min(0)
+```
+
+### Rows
+
+- **1** — Holds the coffee machine.
+  - name: "Faculty kitchen"
+  - idea: "Learn to move, aim and fire. No sabotage."
+  - threatBudget: 4
+- **2**
+  - name: "Lecture hall"
+  - idea: "Rows of seats as cover. First doubt through the first sabotage."
+  - threatBudget: 7
+- **3**
+  - name: "Library"
+  - idea: "Shelves take Allies out of sight. Back-shot becomes possible."
+  - threatBudget: 10
+- **4**
+  - name: "Dean's office"
+  - idea: "Hardest fight in the open. Last chance to watch and accuse."
+  - threatBudget: 13
+- **5** — The final room.
+  - name: "Server room"
+  - idea: "Arena. Racks protect from the rings of the Server."
+  - threatBudget: 0
