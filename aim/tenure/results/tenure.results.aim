@@ -20,7 +20,7 @@ The round result that a player can submit and view in the shared leaderboard. Th
 - **IMPOSTOR-END** — How the Impostor ended is `exposed` when the player destroyed it, otherwise `wronglyAccused` when the player destroyed at least one genuine Ally, otherwise `undetected`. — from: proposed by Claude, 2026-12-02, for the owner of this intent to confirm
 - **RESULT-RANK** — The leaderboard lists wins before losses. Wins are ordered by the shortest round time. Losses are ordered by the most rooms cleared, then by the shortest round time. Equal entries are ordered by the earlier submission, then by result id. — from: proposed by Claude, 2026-12-02, for the owner of this intent to confirm
 - **RESULT-PLAUSIBLE** — A submitted result that fails a check of SubmitResult is refused with a message that names the failed check, and nothing is stored. — from [tenure#Requirements[RESULT-OWNER]]
-- **SUBMIT-ONCE** — Submitting the same result id again stores nothing new and answers with the stored result, so that a browser can retry after a lost answer. — from: proposed by Claude, 2026-12-02, after review
+- **SUBMIT-ONCE** — Submitting the same result id again under the same Alias with the same fields stores nothing new and answers with the stored result, so that a browser can retry after a lost answer. A known result id under another Alias or with other fields is refused. — from: proposed by Claude, 2026-12-02, after review
 
 ## Record: Player
 
@@ -136,8 +136,9 @@ version: string required
 
 - The Alias is registered and the key matches its key hash.
 - The Seed is one the level generator accepts, and the generator version is the one the running version uses.
-- A win has no loss reason, at least four rooms cleared and a round time of at most `timeLimitSeconds` of `tenure.gameplay` Record Tuning.
-- A loss has a loss reason. A loss by time limit has a round time of at least `timeLimitSeconds`. Every loss has a round time below `timeLimitSeconds` plus `wrongAccusationSeconds`, because one accusation can carry the round time past the limit at the moment the round ends.
+- The version is a non-empty Version identifier of at most 64 characters.
+- A win has no loss reason, all five rooms cleared (destroying the Server clears the final room) and a round time of at most `timeLimitSeconds` of `tenure.gameplay` Record Tuning.
+- A loss has a loss reason and at most four rooms cleared. A loss by time limit has a round time of at least `timeLimitSeconds`. Every loss has a round time below `timeLimitSeconds` plus `wrongAccusationSeconds`, because one accusation can carry the round time past the limit at the moment the round ends.
 - `impostorEnd` is `wronglyAccused` only with at least one genuine Ally destroyed, and `undetected` only with none.
 
 ### Ensures
