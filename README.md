@@ -42,17 +42,21 @@ The initial handoff order is **Game Design, Architect, Development, Quality Cont
 
 Use AI to draft definitions in your starting intent. Review each proposed commitment as a group and label it so the next group can reference it. Leave open questions in the handoff and point to the group that can resolve them. Finish Phase 1 with a short handoff containing the changed AIM addresses, an example of the expected outcome and any open decision the next group needs.
 
+## Quality gates and open work for rotation 3
+
+Quality Control reviewed `main` at `66afce094275`: the verdict is **Failed** (expected for the scaffold). The gates are in [`tenure.verification`](aim/tenure/verification/tenure.verification.aim) (Record `QualityGate`). The to-do list per role (Game Design, Architect, Development, Deployment, Quality Control) is in [`verification/HANDOFF.md`](verification/HANDOFF.md).
+
 ## Game Design handoff
 
 The first playable version is single-player and follows `tenure.gameplay`. The document `Anforderungen` is the idea pool for a later multiplayer version. Numbers are starting values for playtests.
 
 Example round: the player clears the kitchen. In the lecture hall their weapon jams while two Allies glitch. In the library only one of the two glitches again before a back-shot. The player holds Shift, destroys that Ally and exposes the Impostor. They destroy the Server at 6:40 and see the win.
 
-Open decisions:
-
 Look and screen: `tenure.gameplay` LOOK, ISO-VIEW, FLAT-VIEW, VIEW-SWITCH, WALL-CUTAWAY, ROOM-NAMES, HUD, SOUND-TOGGLE, CONTROLS-LEGEND, THREAT-RED and TELL-SOUND, Style ServerRoom, View GameScreen and Knowledge LookReference with the reference photo `docs/look/server-room-practice-range.jpg` for colours and page layout. The scaffold's isometric 2.5D view is the default, and a switch on the page offers a flat 2D view as well. Mockups of four screens in both views are in `design/mockups/`, and `design/README.md` explains the design folder. `AGENTS.md` sends every agent there before it draws. JAM-NO-SWAP closes a gap: without it, switching to the second weapon would skip every weapon jam.
 
+Open decisions:
+
 - **Architect:** confirm that a round can also be lost by the time limit. "Top-down" in the root covers both views: the scaffold's isometric 2.5D view (ISO-VIEW, default) and a flat 2D view (FLAT-VIEW) on one switch (VIEW-SWITCH). Consider moving Style ServerRoom to the root so the leaderboard wears it too.
-- **Development:** Round time includes penalties. Record the loss reason in the result. The level generator currently places up to 10 unordered rooms; the game needs the five of Record RoomPlan with the maps in `design/rooms/rooms.json` (two variants each, same wall, floor and cover tiles as the generator). `node design/rooms/check.js` checks the maps. Markers such as `E`, `g` and `P` stand on floor. Keep the isometric renderer (`client/src/isoRenderer.js`, 64 × 32 tiles); restyle its colours and markers to Style ServerRoom (warm faculty, cyan machines instead of blue and red) add WALL-CUTAWAY, and add a flat renderer with the same interface plus the view switch. The mockups in `design/mockups/` show both targets.
+- **Development:** Round time includes penalties. Record the loss reason in the result. The level generator currently places up to 10 unordered rooms; the game needs the five of Record RoomPlan with the maps in `design/rooms/rooms.json` (two variants each, same wall, floor and cover tiles as the generator). `node design/rooms/check.js` checks the maps. Markers such as `E`, `g` and `P` stand on floor. Both renderers exist (`client/src/isoRenderer.js`, 64 × 32 diamonds, and `client/src/flatRenderer.js`, 32 × 32 squares) on the Isometrisch / Flach 2D switch; restyle both to Style ServerRoom (warm faculty, cyan machines instead of blue and red) and add WALL-CUTAWAY. The mockups in `design/mockups/` show both targets.
 - **Quality Control:** SABOTAGE-CASE should cover only rows with firstPlayable true for now. IMPOSTOR-CASE should say that destroying an Ally has consequences, not every Hit. Add time-limit cases.
 - **Deployment:** VERSION-PLACE answers where players see the version.
