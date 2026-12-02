@@ -60,3 +60,26 @@ Open decisions:
 - **Development:** Round time includes penalties. Record the loss reason in the result. The level generator currently places up to 10 unordered rooms; the game needs the five of Record RoomPlan with the maps in `design/rooms/rooms.json` (two variants each, same wall, floor and cover tiles as the generator). `node design/rooms/check.js` checks the maps. Markers such as `E`, `g` and `P` stand on floor.
 - **Quality Control:** SABOTAGE-CASE should cover only rows with firstPlayable true for now. IMPOSTOR-CASE should say that destroying an Ally has consequences, not every Hit. Add time-limit and EASTER-EGG cases.
 - **Deployment:** VERSION-PLACE answers where players see the version.
+
+## Architect handoff (rotation 3)
+
+The Architect role answered the open items of `verification/HANDOFF.md` and the questions of Game Design. Agents of every role: read [`AGENTS.md`](AGENTS.md) "Working across roles and branches" first.
+
+**Branches contained.** Branch `architect/rotation-3` is based on `main` (with PR #4) and merges `game-design/first-playable`, `quality-control/verification` and `deployment/pipeline`. Suggested merge order: `game-design/first-playable`, `quality-control/verification`, `deployment/pipeline`, then `architect/rotation-3`. Merging only `architect/rotation-3` also merges the three others. Two conflicts were resolved during the merge: README (both handoff sections kept) and `.github/workflows/build.yml`, where the version of `deployment/pipeline` replaces the test step of PR #4 because it contains it. **Deployment:** please confirm.
+
+**Changed AIM addresses.**
+
+- `tenure`: summary (fixed isometric camera; first version single-player; online later), new shared terms Actor, Controller, Seed, Alias, Result, Version identifier, Test mode; new requirements ROUND-IN-BROWSER, SHARED-RULES (should), ACTOR-CONTROL, RANDOM-FROM-SEED, RESULT-OWNER, ALIAS-KEY, STORE-POSTGRES, LEVEL-FROM-SEED, TEST-MODE; owner is now the role `Architect`.
+- `tenure.results`: RESULT-CONTENT extended (loss reason, Seed, generator version, Version identifier), new IMPOSTOR-END and RESULT-PLAUSIBLE, full order in RESULT-RANK, new Record Player, Record Result, Operation SubmitResult and View Leaderboard. The new content is proposed; Development owns this intent and confirms or changes it.
+- `tenure.online` (new, draft): the later online version, REMOTE-CONTROLLER, SERVER-AUTHORITY, SAME-RULES, SINGLE-STAYS. Not to be built now.
+
+**Decisions.** A round runs in the browser; the game server keeps Aliases and Results in the team's existing PostgreSQL, reached through `DATABASE_URL`, and checks a submitted Result for plausibility without replaying it. An Alias is protected by a secret key that the browser keeps. Levels are not stored. Losing by the time limit (`tenure.gameplay` ROUND-OUTCOME) is confirmed, and "top-down" means a top-down shooter seen through a fixed isometric camera. Security is kept simple on purpose: the game is not mission-critical.
+
+**Example.** A player registers the Alias `Prof. Byte`; the browser keeps the returned key. They play seed `k7f2q` and win in 6:40 with the Impostor exposed. The browser submits the Result with the key; the server checks it and stores it in PostgreSQL. The leaderboard lists it before every loss. With test mode switched on, Quality Control starts seed `k7f2q` with the second Ally as Impostor, starts `back-shot` on demand and reads its tell, effect and end times from the log.
+
+**Open work per role.**
+
+- **Development:** Move the database from `node:sqlite` to PostgreSQL through `DATABASE_URL`, with numbered migrations at start (STORE-POSTGRES); choose how tests and local development get a database. Stop storing levels (LEVEL-FROM-SEED). Build SubmitResult and the leaderboard with the alias key (ALIAS-KEY, `tenure.results`). Keep the round rules in `shared/` as a deterministic simulation driven by Controller inputs (SHARED-RULES, ACTOR-CONTROL). Build test mode (TEST-MODE). Confirm or change the proposed content of `tenure.results`.
+- **Deployment:** Provide `DATABASE_URL` to the game container from the server's `.env` or a secret, never from the image or the repository, and decide where the existing PostgreSQL is reached. The `game-data` volume is no longer needed for results; RESULTS-KEPT now depends on the database. Make sure test mode is never switched on at the shared URL. Confirm the `build.yml` merge resolution.
+- **Quality Control:** Re-check gate `test-mode` against `tenure` TEST-MODE (and consider pointing its `checks` there); the term Test mode is now defined in the root. Gate `image-contract` says data only under `/data`; with PostgreSQL the container keeps no data. Add cases for ALIAS-KEY and RESULT-PLAUSIBLE.
+- **Game Design:** In an online round, does a player see that an enemy or Ally has a human Controller, only at the end of the round, or never (`tenure.online`)?

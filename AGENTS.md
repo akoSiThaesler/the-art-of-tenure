@@ -13,3 +13,17 @@ The .aim files under aim/ define project behavior. Use the README and pull reque
 In Phase 1, use AIM's Architect mode to propose definitions for your group's area. Write observable requirements with stable labels. Reuse shared terms and use fully qualified AIM addresses when linking existing nodes. Children are discovered from their paths and parent declarations. The graph is derived from the source files.
 
 When realization starts, use the relevant AIM requirements to guide implementation and add bindings to actual artifacts where useful. In Reviewer mode, start with fresh context, read the intent and evidence, and report findings. The student group names describe areas of responsibility. The AIM mode describes the work the agent is doing.
+
+## Working across roles and branches
+
+The groups rotate between the roles Game Design, Architect, Development, Quality Control and Deployment, and every role works with AI agents in parallel. These rules keep the work of all roles mergeable and the model consistent.
+
+1. **Start of every session.** Run `git fetch --all --prune`, then look at open branches (`git branch -r`) and pull requests (`gh pr list`). Read the handoff sections of the README and every `*/HANDOFF.md`. For each open branch, read `git diff origin/main...origin/<branch> -- aim/` before changing an intent it touches. Fetch again before you commit, push or open a pull request.
+2. **Architecture first.** The requirements of the root intent `tenure` decide where round state, results and data live, how a round is controlled and how test mode works. Every role reads them before changing its own intent or its realization.
+3. **Build on the newest state.** Start a branch from `origin/main` and merge the open branches your work depends on with `git merge --no-ff`. Never rebase or rewrite another role's branch. The pull request names the branches it contains and the order in which the open pull requests should be merged. A merge conflict in another role's file is resolved by keeping both sides' intent where possible; name every such resolution in the pull request so that the owning role confirms it.
+4. **Keep the impact set consistent.** When you change a node, update every place that names it: `aim:` links, `from [...]` sources, bindings, and references in the README and the handoffs. A rewritten requirement means checking each satisfier again (AIM §11, §12).
+5. **Never resolve a conflict silently.** When your change contradicts the intent of another role, do not change their intent to fit. Ask the human you work with, or record it as an open question for that role in your handoff. A gap is a question, not an invention (AIM §1, §15).
+6. **Roles, not groups.** Name the role in `owner:` and in handoffs (`"Development"`, not `"Group 4 — Development"`).
+7. **Find your next work yourself.** Before building, run a Reviewer pass for your role: compare your intent with its realization and with the gates in `tenure.verification` Record QualityGate that name your role, read the open items for your role in the handoffs, and report drift. Then work on the items in that order.
+8. **Hand off.** End your work with a handoff in the README section of your role or in the pull request: the changed AIM addresses, an example of the expected outcome, and the open decisions with the role that can make them.
+9. **Ask the human first** before a push, opening or merging a pull request, a merge into `main`, deleting a branch or any force operation.

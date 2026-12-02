@@ -3,14 +3,16 @@ aim: tenure
 kind: intent
 nature: software
 status: draft
-owner: "Group 1 — Architect"
+owner: "Architect"
 ---
 
 # The Art of Tenure
 
 ## Summary
 
-A satirical top-down browser shooter in the style of Soul Knight. The player is a faculty member who fights through the rooms of a university to destroy the AI server that is replacing the faculty. One of the colleagues who fight alongside the player is secretly an AI impostor.
+A satirical top-down browser shooter in the style of Soul Knight, seen through a fixed isometric camera. The player is a faculty member who fights through the rooms of a university to destroy the AI server that is replacing the faculty. One of the colleagues who fight alongside the player is secretly an AI impostor.
+
+The first playable version is for one player; Allies and enemies are computer-controlled (`tenure.gameplay` FIRST-PLAYABLE). Online play, where real players can control enemies or Allies, is a later version described in [tenure.online](aim:tenure.online). The document `Anforderungen` is the idea pool for that later version and states no requirements.
 
 Shared terms used by all child intents:
 
@@ -20,6 +22,13 @@ Shared terms used by all child intents:
 - **Ally** — a colleague who fights alongside the player. Exactly one Ally per round is the Impostor.
 - **Impostor** — the Ally who secretly works for the Server.
 - **Hit** — a shot that reaches an enemy, the Server or an Ally and reduces its health.
+- **Actor** — anything in a round that moves or shoots: the player, an Ally, an enemy, the Server.
+- **Controller** — what gives an Actor its inputs each moment: a human at a browser or the computer.
+- **Seed** — the value from which a round's random choices are drawn: room variants, enemy mix and spawns, and the Impostor.
+- **Alias** — the name under which a player submits results.
+- **Result** — the record of one finished round, kept for the leaderboard (`tenure.results`).
+- **Version identifier** — the name of one build of the game (`tenure.release` RELEASE-ID).
+- **Test mode** — a way to run a round with fixed choices for verification, defined by TEST-MODE.
 
 ## Requirements
 
@@ -28,3 +37,12 @@ Shared terms used by all child intents:
 - **DESTROY-SERVER** — A round is won only when the player destroys the Server. — from: proposed by Claude, 2026-12-01
 - **FRESH-ROUNDS** — Two rounds differ in room layout, enemy mix and which Ally is the Impostor. — from: proposed by Claude, 2026-12-01
 - **IMPOSTOR-KEPT** — The Impostor stays part of every round: it is hidden at the start, it sabotages, and the player can expose it. — from: proposed by Claude, 2026-12-01
+- **ROUND-IN-BROWSER** — A round runs completely in the browser of the player. The game server is needed only to register an Alias, to report the Version identifier and to accept a Result; a round in progress keeps running when the game server is briefly unreachable. — from: Architect decision, 2026-12-02
+- **SHARED-RULES** (should) — The rules of a round are one deterministic simulation that the browser and the game server can both run: the same Seed, Version identifier and inputs of every Controller give the same round. The rule values come only from the Records of `tenure.gameplay`. — from: Architect decision, 2026-12-02
+- **ACTOR-CONTROL** — Every Actor acts only through the inputs of its Controller, and the rules treat both kinds of Controller alike. In the first playable version the player has a human Controller and every other Actor has a computer Controller. — from: Architect decision, 2026-12-02
+- **RANDOM-FROM-SEED** — Every random choice of a round is drawn from its Seed, so that FRESH-ROUNDS comes from a fresh Seed and TEST-MODE can repeat a round. A normal round gets a fresh random Seed. — from: Architect decision, 2026-12-02
+- **RESULT-OWNER** — The game server owns Aliases and Results. It stores a Result only after the checks of [SubmitResult](aim:tenure.results#Operation:SubmitResult); it does not replay the round. — from: Architect decision, 2026-12-02
+- **ALIAS-KEY** — When an Alias is registered, the browser receives a secret key for it and keeps it. A Result is accepted under an Alias only with its key, and a taken Alias cannot be registered again. — from: Architect decision, 2026-12-02
+- **STORE-POSTGRES** — Aliases and Results are kept in the existing PostgreSQL database of the team. The running version receives the connection as one connection URL in the environment variable `DATABASE_URL`; neither the image nor the repository contains it (`tenure.release` NO-SECRETS). At start the version brings the tables up to its schema by numbered migrations that keep every stored Alias and Result. — from: Architect decision, 2026-12-02
+- **LEVEL-FROM-SEED** — Levels are not stored. A level is rebuilt from its Seed and the version of the level generator whenever it is needed. — from: Architect decision, 2026-12-02
+- **TEST-MODE** — A version started with test mode switched on lets a tester start a round with a chosen Seed, choose which Ally is the Impostor, start any action of `tenure.gameplay` Record Sabotage on demand, and read a log with the round time of every tell, effect and end. Test mode is off unless the version is started with it, is never switched on at the shared browser URL, and normal rounds keep FRESH-ROUNDS. — from: Architect decision, 2026-12-02, for the gate test-mode of `tenure.verification`
