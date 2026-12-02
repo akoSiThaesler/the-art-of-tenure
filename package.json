@@ -1,0 +1,19 @@
+{
+  "name": "the-art-of-tenure",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Satirical browser game: a faculty fights back against AI-driven job replacement.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --experimental-sqlite --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --experimental-sqlite --disable-warning=ExperimentalWarning --watch server/index.js",
+    "level": "node scripts/generate-level.js",
+    "test": "node --experimental-sqlite --disable-warning=ExperimentalWarning --test \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

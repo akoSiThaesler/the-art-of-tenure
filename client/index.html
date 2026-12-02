@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Art of Tenure</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <!-- Screen 1: name input -->
+      <section id="name-screen" class="screen" hidden>
+        <h1>The Art of Tenure</h1>
+        <p class="tagline">Die Fakultät gegen die Maschinen.</p>
+        <form id="name-form" class="panel" novalidate>
+          <label for="player-name">Wie heißt du?</label>
+          <input
+            id="player-name"
+            name="name"
+            type="text"
+            autocomplete="nickname"
+            minlength="2"
+            maxlength="24"
+            placeholder="z. B. Prof. Müller"
+            required
+          />
+          <p id="name-error" class="error" role="alert"></p>
+          <button type="submit">Weiter</button>
+        </form>
+      </section>
+
+      <!-- Screen 2: level by seed -->
+      <section id="level-screen" class="screen" hidden>
+        <header class="toolbar">
+          <span>Spieler: <strong id="current-player"></strong></span>
+          <button id="change-name" type="button" class="link">Namen ändern</button>
+          <form id="seed-form" class="seed-form">
+            <label for="seed">Seed</label>
+            <input id="seed" name="seed" type="text" maxlength="64" placeholder="leer = zufällig" />
+            <button type="submit">Level generieren</button>
+          </form>
+          <span class="downloads">
+            Speichern:
+            <a id="download-json" href="#" download>JSON</a>
+            <a id="download-xml" href="#" download>XML</a>
+          </span>
+        </header>
+        <p id="level-error" class="error" role="alert"></p>
+        <div class="stage">
+          <canvas id="game"></canvas>
+          <p class="hint">WASD / Pfeiltasten: Kamera bewegen · Mausrad: Zoom</p>
+          <p id="level-info" class="info"></p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
