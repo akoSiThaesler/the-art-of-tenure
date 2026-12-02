@@ -10,7 +10,7 @@ owner: "Architect"
 
 ## Summary
 
-A satirical top-down browser shooter in the style of Soul Knight, seen through a fixed isometric camera. The player is a faculty member who fights through the rooms of a university to destroy the AI server that is replacing the faculty. One of the colleagues who fight alongside the player is secretly an AI impostor.
+A satirical top-down browser shooter in the style of Soul Knight, drawn in the isometric 2.5D view of `tenure.gameplay` ISO-VIEW. The player is a faculty member who fights through the rooms of a university to destroy the AI server that is replacing the faculty. One of the colleagues who fight alongside the player is secretly an AI impostor.
 
 The first playable version is for one player; Allies and enemies are computer-controlled (`tenure.gameplay` FIRST-PLAYABLE). Online play, where real players can control enemies or Allies, is a later version described in [tenure.online](aim:tenure.online). The document `Anforderungen` is the idea pool for that later version and states no requirements.
 
