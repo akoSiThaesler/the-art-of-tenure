@@ -46,10 +46,17 @@ Use AI to draft definitions in your starting intent. Review each proposed commit
 
 Quality Control reviewed `main` at `66afce094275`: the verdict is **Failed** (expected for the scaffold). The gates are in [`tenure.verification`](aim/tenure/verification/tenure.verification.aim) (Record `QualityGate`). The to-do list per role (Game Design, Architect, Development, Deployment, Quality Control) is in [`verification/HANDOFF.md`](verification/HANDOFF.md).
 
-## Open questions (Game Design to Architect and Development)
+## Game Design handoff
 
-- The Impostor is modelled as a hidden Ally who sabotages and can be exposed by shooting. The AIM files did not describe it before, so Game Design should confirm or change this reading (`tenure.gameplay` IMPOSTOR-*).
-- Number of rooms per round, weapon list, enemy types and the exact health values are not fixed.
-- Does the Impostor change the final fight, or only the way there?
-- Should the leaderboard use a score as well as the round time (`tenure.results` RESULT-RANK)?
-- Sabotage and repair values are proposed in the gameplay Records Sabotage, RepairWay and Tuning. Game Design should playtest them. They are not yet balanced against weapon damage, which is not defined.
+The first playable version is single-player and follows `tenure.gameplay`. The document `Anforderungen` is the idea pool for a later multiplayer version. Numbers are starting values for playtests.
+
+Example round: the player clears the kitchen. In the lecture hall their weapon jams while two Allies glitch. In the library only one of the two glitches again before a back-shot. The player holds Shift, destroys that Ally and exposes the Impostor. They destroy the Server at 6:40 and see the win.
+
+Look and screen: `tenure.gameplay` LOOK, ISO-VIEW, FLAT-VIEW, VIEW-SWITCH, WALL-CUTAWAY, ROOM-NAMES, HUD, SOUND-TOGGLE, CONTROLS-LEGEND, THREAT-RED and TELL-SOUND, Style ServerRoom, View GameScreen and Knowledge LookReference with the reference photo `docs/look/server-room-practice-range.jpg` for colours and page layout. The scaffold's isometric 2.5D view is the default, and a switch on the page offers a flat 2D view as well. Mockups of four screens in both views are in `design/mockups/`, and `design/README.md` explains the design folder. `AGENTS.md` sends every agent there before it draws. JAM-NO-SWAP closes a gap: without it, switching to the second weapon would skip every weapon jam.
+
+Open decisions:
+
+- **Architect:** confirm that a round can also be lost by the time limit. "Top-down" in the root covers both views: the scaffold's isometric 2.5D view (ISO-VIEW, default) and a flat 2D view (FLAT-VIEW) on one switch (VIEW-SWITCH). Consider moving Style ServerRoom to the root so the leaderboard wears it too.
+- **Development:** Round time includes penalties. Record the loss reason in the result. The level generator currently places up to 10 unordered rooms; the game needs the five of Record RoomPlan with the maps in `design/rooms/rooms.json` (two variants each, same wall, floor and cover tiles as the generator). `node design/rooms/check.js` checks the maps. Markers such as `E`, `g` and `P` stand on floor. Both renderers exist (`client/src/isoRenderer.js`, 64 × 32 diamonds, and `client/src/flatRenderer.js`, 32 × 32 squares) on the Isometrisch / Flach 2D switch; restyle both to Style ServerRoom (warm faculty, cyan machines instead of blue and red) and add WALL-CUTAWAY. The mockups in `design/mockups/` show both targets.
+- **Quality Control:** SABOTAGE-CASE should cover only rows with firstPlayable true for now. IMPOSTOR-CASE should say that destroying an Ally has consequences, not every Hit. Add time-limit cases.
+- **Deployment:** VERSION-PLACE answers where players see the version.
