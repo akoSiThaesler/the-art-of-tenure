@@ -6,7 +6,7 @@ The rules of the game live in [`tenure.gameplay`](../aim/tenure/gameplay/tenure.
 | --- | --- | --- |
 | `rooms/rooms.json` | Ten room maps, two variants for each of the five rooms in Record RoomPlan | ROOM-ORDER, ROOM-MAPS, LEVEL-CURVE |
 | `rooms/check.js` | Checks every map: size, closed edges, marker counts, spawn distance, reachability | ROOM-MAPS |
-| `mockups/` | Four screen mockups in Style ServerRoom, drawn from the room maps | LOOK, ISO-VIEW, WALL-CUTAWAY, HUD, ROOM-NAMES, SOUND-TOGGLE, CONTROLS-LEGEND |
+| `mockups/` | Four screen mockups in Style ServerRoom, each in both views, drawn from the room maps | LOOK, ISO-VIEW, FLAT-VIEW, VIEW-SWITCH, WALL-CUTAWAY, HUD, ROOM-NAMES, SOUND-TOGGLE, CONTROLS-LEGEND |
 | `../docs/look/server-room-practice-range.jpg` | Photo of the prototype shown in class; the reference for colours and page layout | Knowledge LookReference |
 
 ## Room maps
@@ -32,20 +32,20 @@ Change a map, then run the check. Budgets in `check.js` mirror `threatBudget` in
 
 ## Screen mockups
 
-The mockups show what the game screen should look like. They are not the game. They use the scaffold's isometric projection (64 × 32 diamonds, back-to-front drawing, as in `client/src/isoRenderer.js`) and the colours and type of Style ServerRoom.
+The mockups show what the game screen should look like. They are not the game. Each scene comes in both views: the scaffold's isometric projection (64 × 32 diamonds, back-to-front drawing, as in `client/src/isoRenderer.js`) and the flat 2D view (32 × 32 squares, back wall face-on, rows drawn top to bottom). Both use the colours and type of Style ServerRoom.
 
-| File | Room | Shows |
+| File (isometric / flat) | Room | Shows |
 | --- | --- | --- |
-| `mockups/fight.png` | Lecture hall (2a) | A normal fight: HUD, three Allies, Chatbots and drones, shots, the chest |
-| `mockups/tell.png` | Library (3a) | A tell: two colleagues glitch at once (FALSE-TELL), the held weapon is jammed, the repair minigame, Accuse with Shift; shelves in front of figures turn see-through (WALL-CUTAWAY) |
-| `mockups/server.png` | Server room (5a) | The finale: Server health, a ring of red shots, the two called drones, racks as cover |
-| `mockups/outcome.png` | Server room (5a) | The outcome screen of ROUND-OUTCOME with reason, round time, rooms cleared, the Impostor and the version (VERSION-PLACE) |
+| `fight.png` / `fight-flat.png` | Lecture hall (2a) | A normal fight: HUD, three Allies, Chatbots and drones, shots, the chest |
+| `tell.png` / `tell-flat.png` | Library (3a) | A tell: two colleagues glitch at once (FALSE-TELL), the held weapon is jammed, the repair minigame, Accuse with Shift; shelves in front of figures turn see-through (WALL-CUTAWAY) |
+| `server.png` / `server-flat.png` | Server room (5a) | The finale: Server health, a ring of red shots, the two called drones, racks as cover |
+| `outcome.png` / `outcome-flat.png` | Server room (5a) | The outcome screen of ROUND-OUTCOME with reason, round time, rooms cleared, the Impostor and the version (VERSION-PLACE) |
 
-Open a mockup live by serving the repository root, then open `/design/mockups/mockup.html?scene=fight` (or `tell`, `server`, `outcome`):
+Open a mockup live by serving the repository root, then open `/design/mockups/mockup.html?scene=fight` (or `tell`, `server`, `outcome`); add `&view=flat` for the flat view:
 
 ```sh
-python3 -m http.server 8000      # then http://localhost:8000/design/mockups/mockup.html?scene=tell
-uv run --with playwright python design/mockups/render.py . design/mockups   # rewrites the four PNGs
+python3 -m http.server 8000      # then http://localhost:8000/design/mockups/mockup.html?scene=tell&view=flat
+uv run --with playwright python design/mockups/render.py . design/mockups   # rewrites all eight PNGs
 ```
 
 The fonts (Barlow Condensed 800 for the title, VT323 for pixel labels) load from Google Fonts. Figures and props are simple placeholder pixel shapes; final sprites are still to be made.

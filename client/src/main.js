@@ -2,10 +2,13 @@
 
 import { api } from './api.js';
 import { IsoRenderer } from './isoRenderer.js';
+import { FlatRenderer } from './flatRenderer.js';
 import { normalizePlayerName, validatePlayerName } from '/shared/playerName.js';
 import { isValidSeed, normalizeSeed, randomSeed } from '/shared/rng.js';
 
 const PLAYER_KEY = 'tenure.player';
+const VIEW_KEY = 'tenure.view';
+const VIEWS = ['iso', 'flat'];
 
 const $ = (id) => document.getElementById(id);
 const nameScreen = $('name-screen');
@@ -17,7 +20,8 @@ const seedForm = $('seed-form');
 const seedInput = $('seed');
 const levelError = $('level-error');
 
-let renderer = null;
+// One renderer per view, each on its own canvas; only the chosen one is shown (VIEW-SWITCH).
+let renderers = null;
 
 function showScreen(screen) {
   nameScreen.hidden = screen !== nameScreen;
@@ -68,12 +72,33 @@ nameForm.addEventListener('submit', async (event) => {
 
 $('change-name').addEventListener('click', showNameScreen);
 
+// --- View ---------------------------------------------------------------------
+
+function storedView() {
+  const view = localStorage.getItem(VIEW_KEY);
+  return VIEWS.includes(view) ? view : 'iso';
+}
+
+function showView(view) {
+  $('game').hidden = view !== 'iso';
+  $('game-flat').hidden = view !== 'flat';
+  for (const button of document.querySelectorAll('[data-view]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === view));
+  }
+  localStorage.setItem(VIEW_KEY, view);
+}
+
+for (const button of document.querySelectorAll('[data-view]')) {
+  button.addEventListener('click', () => showView(button.dataset.view));
+}
+
 // --- Level --------------------------------------------------------------------
 
 function enterLevelScreen(player) {
   $('current-player').textContent = player.name;
   showScreen(levelScreen);
-  renderer ??= new IsoRenderer($('game'));
+  renderers ??= { iso: new IsoRenderer($('game')), flat: new FlatRenderer($('game-flat')) };
+  showView(storedView());
   const seedFromUrl = new URLSearchParams(location.search).get('seed');
   loadLevel(seedFromUrl ?? randomSeed());
 }
@@ -92,7 +117,7 @@ async function loadLevel(seed) {
   button.disabled = true;
   try {
     const level = await api.createLevel(seed);
-    renderer.setLevel(level);
+    for (const r of Object.values(renderers)) r.setLevel(level);
     seedInput.value = level.seed;
     $('download-json').href = api.levelUrl(level.seed, 'json');
     $('download-xml').href = api.levelUrl(level.seed, 'xml');
