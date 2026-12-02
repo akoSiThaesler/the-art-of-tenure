@@ -42,10 +42,17 @@ The initial handoff order is **Game Design, Architect, Development, Quality Cont
 
 Use AI to draft definitions in your starting intent. Review each proposed commitment as a group and label it so the next group can reference it. Leave open questions in the handoff and point to the group that can resolve them. Finish Phase 1 with a short handoff containing the changed AIM addresses, an example of the expected outcome and any open decision the next group needs.
 
-## Open questions (Game Design to Architect and Development)
+## Game Design handoff
 
-- The Impostor is modelled as a hidden Ally who sabotages and can be exposed by shooting. The AIM files did not describe it before, so Game Design should confirm or change this reading (`tenure.gameplay` IMPOSTOR-*).
-- Number of rooms per round, weapon list, enemy types and the exact health values are not fixed.
-- Does the Impostor change the final fight, or only the way there?
-- Should the leaderboard use a score as well as the round time (`tenure.results` RESULT-RANK)?
-- Sabotage and repair values are proposed in the gameplay Records Sabotage, RepairWay and Tuning. Game Design should playtest them. They are not yet balanced against weapon damage, which is not defined.
+The first playable version is single-player and follows `tenure.gameplay`. The document `Anforderungen` is the idea pool for a later multiplayer version. Numbers are starting values for playtests.
+
+Example round: the player clears the kitchen. In the lecture hall their weapon jams while two Allies glitch. In the library only one of the two glitches again before a back-shot. The player holds Shift, destroys that Ally and exposes the Impostor. They destroy the Server at 6:40 and see the win.
+
+Easter egg: `tenure.gameplay` EASTER-EGG is a requirement like the others. Players get no hint, the groups may know.
+
+Open decisions:
+
+- **Architect:** confirm that a round can also be lost by the time limit, and that the isometric view is meant by "top-down" in the root.
+- **Development:** Round time includes penalties. Record the loss reason in the result. The level generator currently places up to 10 unordered rooms; the game needs the five of Record RoomPlan with the maps in `design/rooms/rooms.json` (two variants each, same wall, floor and cover tiles as the generator). `node design/rooms/check.js` checks the maps. Markers such as `E`, `g` and `P` stand on floor.
+- **Quality Control:** SABOTAGE-CASE should cover only rows with firstPlayable true for now. IMPOSTOR-CASE should say that destroying an Ally has consequences, not every Hit. Add time-limit and EASTER-EGG cases.
+- **Deployment:** VERSION-PLACE answers where players see the version.
