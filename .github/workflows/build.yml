@@ -2,6 +2,7 @@ name: Build image
 
 # Builds the game image once per commit on main and pushes it to GHCR.
 # Quality Control checks exactly this image; Deploy later ships it by digest.
+# The tests run first: a failing test means no image.
 on:
   push:
     branches: [main]
@@ -16,6 +17,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # The image is only built and pushed when the game's tests pass.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Test
+        run: |
+          npm ci
+          npm test
 
       - name: Version identifier
         id: meta
