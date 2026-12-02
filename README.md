@@ -48,6 +48,8 @@ Quality Control reviewed `main` at `66afce094275`: the verdict is **Failed** (ex
 
 ## Game Design handoff
 
+The handoff for the next Game Design team is [`design/HANDOFF.md`](design/HANDOFF.md): what is decided, the work in order and the open questions. The notes below are rotation 2's handoff to the other roles.
+
 The first playable version is single-player and follows `tenure.gameplay`. The document `Anforderungen` is the idea pool for a later multiplayer version. Numbers are starting values for playtests.
 
 Example round: the player clears the kitchen. In the lecture hall their weapon jams while two Allies glitch. In the library only one of the two glitches again before a back-shot. The player holds Shift, destroys that Ally and exposes the Impostor. They destroy the Server at 6:40 and see the win.
