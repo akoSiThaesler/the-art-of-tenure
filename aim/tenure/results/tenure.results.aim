@@ -11,7 +11,7 @@ owner: "Development"
 
 ## Summary
 
-The round result that a player can submit and view in the shared leaderboard. The game server owns Aliases and Results and keeps them in PostgreSQL (`tenure` RESULT-OWNER, ALIAS-KEY, STORE-POSTGRES). A single-player round runs in the browser (`tenure` ROUND-IN-BROWSER); the browser submits its Result when the round ends.
+The round result that a player can submit and view in the shared leaderboard. The game server owns Aliases and Results and keeps them in its database (`tenure` RESULT-OWNER, ALIAS-KEY, STORE-LOCAL). A single-player round runs in the browser (`tenure` ROUND-IN-BROWSER); the browser submits its Result when the round ends.
 
 ## Requirements
 
@@ -43,7 +43,7 @@ createdAt: datetime required
 
 ### Bindings
 
-- binds: `server/db.js#openDatabase` — as: model — legacy table `players` in SQLite, without `keyHash`; it does not yet realize this Record and moves to PostgreSQL (`tenure` STORE-POSTGRES)
+- binds: `server/db.js#openDatabase` — as: model — table `players` in SQLite, still without `keyHash`; it does not yet realize this Record (`tenure` STORE-LOCAL)
 - provenance: inferred
 
 ## Record: Result
