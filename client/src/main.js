@@ -156,4 +156,14 @@ async function start() {
   }
 }
 
+async function showVersion() {
+  try {
+    const { version } = await (await fetch('/version.json')).json();
+    $('app-version').textContent = `Version ${version}`;
+  } catch {
+    // The game works without the label.
+  }
+}
+
 start();
+showVersion();

@@ -45,7 +45,7 @@ The player-facing actions and outcomes within one round: fighting through rooms,
 - **KITCHEN-PROPS** (should) — The props of the faculty kitchen may answer Hits with a short animation of their own, which may leave cosmetic marks on the player and the group until the round ends. None of it changes the round: no health, damage, time, weapon, sabotage or result. — from: Group 5 — Game Design, 2026-12-02
 - **JAM-NO-SWAP** — While the weapon of the player is jammed, Q does not switch to the other weapon and E picks nothing up, so the jam has to be repaired. — from: proposed by Claude, 2026-12-02
 - **HUD** — While playing, the player sees their health, both weapon places with the held weapon and any jam, the countdown of ROUND-TIME, the rooms cleared out of the rooms in Record RoomPlan and the health of every Ally that is not destroyed. In the final room the player also sees the health of the Server. — from: proposed by Claude, 2026-12-02
-- **LOOK** — Every screen of the game wears Style ServerRoom and is laid out as View GameScreen states. — from [tenure.gameplay#Knowledge:LookReference]
+- **LOOK** — Every screen of the game wears Style ServerRoom of the root intent (`tenure`) and is laid out as View GameScreen states. — from [tenure.gameplay#Knowledge:LookReference]
 - **ISO-VIEW** — The isometric view, the default, shows the current room in the 2.5D view the scaffold already draws: every tile is a 2:1 diamond of 64 by 32 pixels, walls and cover stand as raised blocks, and everything is drawn from back to front. The camera keeps the player in view and zooms out where needed, so that the whole room fits in the play field. Pixel art is drawn at whole-pixel scale, never smoothed. — from: jth for Game Design, 2026-12-02: the existing isometric view stays
 - **FLAT-VIEW** — The flat view shows the current room straight from above on square tiles of 32 by 32 pixels. The back wall is seen face-on as a band that carries the room sign; side and front walls are low edges; cover, shelves, chests and the Server show a short front face. The whole room fits in the play field between the HUD panels. Pixel art is drawn at whole-pixel scale, never smoothed. — from: jth for Game Design, 2026-12-02: the groups want a flat 2D version as well
 - **VIEW-SWITCH** — A control on the page switches between the isometric and the flat view at any time, shows which one is on and keeps the choice for the next round. Both views show the same room, figures, shots and HUD, and switching changes nothing in the round. — from: jth for Game Design, 2026-12-02: the groups want a flat 2D version as well
@@ -369,38 +369,6 @@ threatBudget: integer required min(0)
   - name: "Server room"
   - idea: "Arena. Racks protect from the rings of the Server."
   - threatBudget: 0
-
-## Style: ServerRoom
-
-### Summary
-
-A dark, quiet pixel-art university taken over by machines, seen from above: cold teal-grey rooms, warm people, amber for signs and hazards, red kept for threats.
-
-### Palette
-
-- page: near-black charcoal around the play field
-- floor: dark slate teal with a slightly lighter tile grid
-- wall: grey teal with pale cyan edges
-- faculty: warm orange and cream, for the player and the Allies
-- machine: cyan and teal, for enemies and the Server
-- signal: amber yellow, for the mark, the subtitle, hazard stripes and door lights
-- threat: red, only as THREAT-RED allows
-- ink: off-white, for the title and the key caps
-
-### Type
-
-- title: heavy condensed sans serif with tight spacing, in ink
-- label: pixel monospace, for the subtitle, wall signs, the legend and buttons
-
-### Shape
-
-- panel: square corners and a thin outline, no glow
-- keycap: a key name inside a thin outlined box
-- marker: a pale ring under the player
-
-### Mark
-
-- reticle: a crosshair in signal amber inside a dark square tile with a thin outline
 
 ## View: GameScreen
 
