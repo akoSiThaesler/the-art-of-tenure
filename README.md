@@ -42,6 +42,10 @@ The initial handoff order is **Game Design, Architect, Development, Quality Cont
 
 Use AI to draft definitions in your starting intent. Review each proposed commitment as a group and label it so the next group can reference it. Leave open questions in the handoff and point to the group that can resolve them. Finish Phase 1 with a short handoff containing the changed AIM addresses, an example of the expected outcome and any open decision the next group needs.
 
+## Quality gates and open work for rotation 3
+
+Quality Control reviewed `main` at `66afce094275`: the verdict is **Failed** (expected for the scaffold). The gates are in [`tenure.verification`](aim/tenure/verification/tenure.verification.aim) (Record `QualityGate`). The to-do list per role (Game Design, Architect, Development, Deployment, Quality Control) is in [`verification/HANDOFF.md`](verification/HANDOFF.md).
+
 ## Open questions (Game Design to Architect and Development)
 
 - The Impostor is modelled as a hidden Ally who sabotages and can be exposed by shooting. The AIM files did not describe it before, so Game Design should confirm or change this reading (`tenure.gameplay` IMPOSTOR-*).
