@@ -28,6 +28,15 @@ Reviewed: `main` at `66afce094275`. The image was built locally from that commit
 
 **Verdict for `66afce094275`: Failed.** It must not be delivered as a checked version. This is expected at this point: the game is a scaffold.
 
+## Work on open branches (not yet in `main`)
+
+Seen on 2026-12-02 after the review. These branches likely close several items below. They are **not checked** until they are merged; re-run the affected gates then.
+
+| Branch | Likely closes | Re-check after merge |
+| --- | --- | --- |
+| `game-design/first-playable` | `one-game` (`Anforderungen` is marked as an idea collection for a later multiplayer version; the gameplay intent is the first playable version), `stated-values` (Records Weapon, Enemy, RoomPlan; speed in tiles per second), `rules-consistent` (FRIENDLY-RISK now keeps the exit to the final room closed until enough sabotages started) | Read the new gameplay intent for new collisions and unstated values; add gates for the new requirements (TARGETS, HIT-RULE, ROOM-ORDER, ROOM-MAPS, FALSE-TELL, ACCUSE-UNLOCK, ROUND-TIME, VERSION-PLACE, EASTER-EGG). Question for Game Design: EASTER-EGG shows a portrait of a real person; does that person agree? |
+| `deployment/pipeline` | `unit-tests` (tests and a container smoke test run before the image is pushed; new requirement TESTED-BUILD, so the gate can become blocking), `version-visible` in part (the client shows the version from `/version.json`) | `/api/health` still reports `0.1.0` unless `server/index.js` reads `TENURE_VERSION`; VERSION-PLACE asks for the version on the start and outcome screens |
+
 ## Requirement coverage
 
 Every requirement in the model, the gate that checks it, and its state on `66afce094275`.
