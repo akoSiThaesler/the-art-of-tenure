@@ -46,7 +46,7 @@ One delivery of a version to the shared browser URL.
 ### Schema
 
 ```schema
-version: string required key
+version: string required unique key
 sourceRevision: string required
 image: string required
 verificationEvidence: string required

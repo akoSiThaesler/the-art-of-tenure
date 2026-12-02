@@ -1,0 +1,216 @@
+Game Design Doc – ROOT ACCESS (Arbeitstitel)
+Dec 1, 2026 · @Matilda
+Dieses Dokument ist der erste Entwurf des Game Designs und die gemeinsame Arbeitsgrundlage für Design, Art und Programmierung. Alle Zahlen sind Startwerte für Playtests, keine finalen Entscheidungen. Offene Punkte stehen gesammelt am Ende; Änderungen bitte direkt im Text oder als Kommentar.
+Vision & Pitch
+Ein Team von Menschen kämpft sich durch eine von einer Superintelligenz (SI) kontrollierte Anlage bis zum Serverraum, um sie abzuschalten. Doch einige der Menschen arbeiten heimlich für die SI.
+    • Genre: Isometrischer Top-down-Shooter mit Social-Deduction-Element
+    • Spieler: 4–10, online Multiplayer
+    • Rundendauer: Ziel 15–20 Minuten
+    • Ziel Menschen: Serverraum erreichen und die SI abschalten
+    • Ziel SI: Abschaltung verhindern, bis gleich viele oder weniger Menschen als SI-Spieler leben
+    • Wiederspielwert: Jedes Level wird per Seed prozedural erzeugt, Rollen werden jede Runde neu verteilt
+Design-Säulen:
+    1. Druck von außen: Ständige Gefechte gegen Drohnen und Roboter halten das Tempo hoch.
+    2. Misstrauen von innen: Jeder Mitspieler könnte für die SI arbeiten. Jede Handlung ist ein möglicher Hinweis.
+    3. Risiko gegen Macht: Wer mehr erreichen will, ob Mensch oder SI, muss sich angreifbar oder verdächtig machen.
+Rollen & Kernmechaniken
+Die Rollenwahl ist geheim: Alle Spieler spawnen sichtbar als Menschen, SI-Spieler sind „kompromittierte“ Menschen mit einem Implantat.
+Rolle Mensch
+Menschen erkunden die Anlage, sammeln Items, kämpfen gegen PvE-Gegner und lösen Schlüssel-Schloss-Aufgaben (Keycards, Generatoren) auf dem Weg zum Serverraum. Sie müssen dabei herausfinden, wem sie trauen können.
+Rolle SI
+Der SI-Spieler hat zwei Ebenen:
+    • Körper: Läuft mit der Gruppe, schießt mit und darf nicht auffallen. Friendly Fire ist möglich, aber riskant.
+    • Netz: An Terminals springt er ins System und steuert Türen, Geschütztürme, Drohnen, Kameras und Licht. Sein Körper steht in dieser Zeit regungslos am Terminal. Das ist der zentrale Tell.
+SI-Spieler sehen einander zu Rundenbeginn (offen: siehe Offene Fragen).
+PvE-Director
+Ein KI-Director steuert die Gegnerwellen nach einer Spannungskurve: Gefecht, Ruhephase, Gefecht. In Ruhephasen entsteht Raum für Misstrauen und Diskussion. SI-Spieler können den Director über Terminals verstärken, etwa durch zusätzliche Drohnen oder einen früheren Alarm.
+Core Loop
+    1. Raum betreten und sichern
+    2. Loot sammeln, Rätsel oder Schloss lösen
+    3. Weg wählen, Gruppe teilt sich eventuell auf
+    4. Verdachtsmomente beobachten, eventuell an einer Schleuse abstimmen
+    5. Nächster Raum, näher zum Serverraum
+    6. Finale im Serverraum: Abschaltsequenz gegen Bossgegner und letzte Sabotageversuche
+Ratio-Regel, Matchmaking & Siegbedingungen
+Es gibt immer mehr Menschen als SI-Spieler. Kippt das Verhältnis im Spiel, gewinnt die SI.
+SI-Plätze nach Spielerzahl
+Spieler	SI-Plätze	Menschen
+4–5	1	3–4
+6–8	2	4–6
+9–10	3	6–7
+Rollenvergabe
+    • Spieler geben in der Lobby eine Präferenz an (Mensch, SI, egal). Die Präferenz ist für andere unsichtbar.
+    • Wollen mehr Spieler SI sein als Plätze frei sind, wird gelost. Wer beim letzten Mal leer ausging, erhält höhere Gewichtung.
+    • Drop-in: Neue Spieler während der Runde werden nur SI, wenn das Verhältnis es erlaubt und die Runde noch nicht über 25 % fortgeschritten ist. Sonst werden sie Mensch.
+Siegbedingungen
+    • Menschen gewinnen, wenn die Abschaltsequenz im Serverraum abgeschlossen ist.
+    • SI gewinnt, wenn lebende Menschen ≤ lebende SI-Spieler sind, oder wenn das Rundenzeitlimit abläuft.
+Werkzeuge der Menschen gegen die SI
+    • Scanner: Prüft einen Mitspieler auf ein Implantat. Sehr begrenzte Ladungen, kurze Kanalisierungszeit, für alle in der Nähe sichtbar.
+    • Schleusen-Abstimmung: An Sicherheitsschleusen kann die Gruppe abstimmen, einen Verdächtigen auszusperren. Mehrheit nötig; der Ausgesperrte bleibt im Spiel, muss aber einen längeren Umweg nehmen. Liegt die Gruppe falsch, fehlt ihr ein Schütze.
+    • Beobachtung: Wer regungslos an Terminals steht, verschwindet oder in Gefechten auffällig schlecht trifft, macht sich verdächtig.
+Prozedurale Level-Generierung
+Jedes Level entsteht deterministisch aus einem Seed: Der Server verschickt nur den Seed, jeder Client baut daraus dasselbe Level.
+Pipeline in Schichten
+    1. Graph: Abstrakte Raumstruktur mit kritischem Pfad vom Start zum Serverraum, Schlüssel-Schloss-Paaren und Seitenästen für Loot.
+    2. Räume platzieren: Handgebaute Raum-Templates mit definierten Andockpunkten (Sockets) werden auf das Iso-Raster gesetzt und mit Korridoren verbunden.
+    3. SI-Netz: Terminals, Lüftungsschächte und Kameras werden verteilt.
+    4. Bevölkern: Gegner-Spawns, Items und Deko nach Schwierigkeitskurve.
+    5. Validierung: Automatischer Check, ob der Serverraum erreichbar ist und alle Regeln erfüllt sind. Scheitert der Check, wird mit Seed+1 neu generiert.
+Generator-Regeln (Startwerte)
+    • 12–20 Räume pro Level, 6–9 davon auf dem kritischen Pfad
+    • Mindestens zwei unabhängige Wege zum Serverraum, damit sich die Gruppe aufteilen muss
+    • 2–3 Schlüssel-Schloss-Paare pro Level
+    • Mindestens ein Terminal pro Hauptweg, kein Terminal direkt im Startraum
+    • 1–2 Sicherheitsschleusen auf dem kritischen Pfad für Abstimmungen
+    • Schwierigkeit steigt mit der Distanz zum Serverraum
+    • Ein Biom pro Level oder ein Biomwechsel pro Etage (offen)
+Aufgaben für Design
+    • Raum-Templates pro Biom entwerfen (Ziel: 15–20 pro Biom für V1)
+    • Socket-Standard festlegen (Türbreite, Rastergröße, Ausrichtung)
+    • Seed-Log führen: gute und schlechte Seeds notieren und daraus neue Regeln ableiten
+Items & Progression
+Items sehen für beide Seiten gleich aus, damit das Aufheben allein nichts verrät. Fortschritt gilt nur innerhalb einer Runde.
+Dual-Use-Items
+Item	Wirkung Mensch	Wirkung SI
+Batterie	Öffnet stromlose Türen	Fährt einen Geschützturm hoch
+Datenchip	Zeigt Teile der Karte	Gibt Rechenleistung
+Werkzeugkasten	Repariert Türen und Rüstung	Kann Schleusen-Mechanik manipulieren
+Keycard	Öffnet Sicherheitstür	Kann am Terminal kopiert und gesperrt werden
+Menschen-Items
+Item	Kategorie	Wirkung
+Pistole, SMG, Schrotflinte, Gewehr	Waffe	Basis-Bewaffnung, Seltenheit steigt zum Serverraum
+Waffenmods	Upgrade	Schaden, Feuerrate, Magazin
+Rüstungsweste	Upgrade	Zusätzliche Trefferpunkte
+Medkit	Verbrauch	Heilt sich oder andere
+EMP-Granate	Verbrauch	Schaden gegen Drohnen; wirft SI-Spieler aus dem Netz
+Scanner-Ladung	Verbrauch	Ein Scan auf Implantat
+Hacking-Kit	Verbrauch	Öffnet Abkürzungen ohne Keycard
+SI-Fähigkeiten (über Rechenleistung)
+SI-Spieler sammeln verdeckt Rechenleistung an Terminals und durch Datenchips. Stärkere Fähigkeiten brauchen mehr Terminal-Zeit und erhöhen damit das Entdeckungsrisiko.
+Stufe	Fähigkeit	Wirkung
+1	Tür sperren	Trennt die Gruppe kurzzeitig
+1	Licht aus	Raum wird dunkel, Sicht stark reduziert
+2	Geschütz-Übernahme	Steuert einen Turm für kurze Zeit
+2	Drohnen-Spawn	Ruft eine Drohnenwelle
+3	Scan fälschen	Nächster Scan liefert falsches Ergebnis
+3	Glitch-Tarnung	Kurzzeitig unsichtbar für Kameras und Scanner
+Werte-Tabelle (Balancing)
+Alle Werte sind Startpunkte für den ersten Playtest. Nach jedem Test die Spalte „Nach Test“ ausfüllen. Ziel ist eine Siegquote von etwa 50:50.
+Wert	Startwert	Einheit	Nach Test	Notiz
+Rundenlänge (Limit)	20	min		
+Trefferpunkte Mensch	100	HP		
+Schaden Pistole	15	HP/Schuss		
+Schaden Schrotflinte	8 × 6	HP/Schuss		Pellets
+Friendly-Fire-Schaden	50	%		
+Scanner-Ladungen pro Runde	2	Stück		Für die ganze Gruppe
+Scanner-Kanalisierung	3	s		
+Terminal-Hack Stufe 1	3	s		
+Terminal-Hack Stufe 2	6	s		
+Terminal-Hack Stufe 3	10	s		
+Rechenleistung pro Terminal	1	Punkt		
+Kosten Stufe 1 / 2 / 3	1 / 2 / 4	Punkte		
+Abklingzeit SI-Fähigkeit	45	s		
+Schleusen-Abstimmung Dauer	20	s		
+Umweg-Zeit Ausgesperrter	60	s		
+Respawn	keiner			Tote werden Zuschauer
+Art Direction & Styleguide
+Die wichtigste offene Entscheidung ist 2D oder 3D; sie bestimmt die ganze Asset-Pipeline.
+Kriterium	2D-Sprites	3D-Modelle, feste Iso-Kamera
+Blickrichtungen	4 oder 8 pro Animation einzeln zeichnen	Automatisch durch Rotation
+Aufwand pro Figur	Hoch bei vielen Animationen	Einmal modellieren, riggen, animieren
+Modulare Level	Tiles im Raster, sehr gut geeignet	Kit-Teile, ebenfalls gut geeignet
+Licht und Effekte	Eingeschränkt, viel von Hand	Dynamisches Licht möglich (z. B. „Licht aus“)
+Look	Pixelart oder gemalt	Stilisiert-low-poly bis detailliert
+Iso-Vorgaben (für beide Varianten)
+    • Einheitliches Raster, z. B. 2:1-Diamantkacheln (64 × 32 px in 2D) bzw. 1-m-Raster in 3D
+    • Wände in Cutaway-Variante: werden halbtransparent, wenn ein Spieler dahinter steht
+    • Einheitlicher Kamerawinkel und Lichtrichtung für alle Assets
+Look & Farbe
+    • Menschen: warme Töne, Orange und Gelb, Taschenlampen-Licht
+    • SI und Anlage: kalte Töne, Cyan, Weiß, Neonlinien
+    • Gefahr: Rot ausschließlich für Bedrohungen (Alarme, feindliche Projektile)
+    • Items: eigene, klar erkennbare Farbcodierung je Kategorie
+Nächste Schritte
+    • ☐ 2D oder 3D entscheiden
+    • ☐ Moodboard erstellen
+    • ☐ Styleguide mit Palette, Raster und Beispiel-Asset abnehmen
+UX, Lesbarkeit & Onboarding
+In der Iso-Ansicht muss jeder Spieler in unter einer Sekunde erkennen, wo er steht, wo Gefahr ist und was er aufheben kann.
+Lesbarkeit
+    • Gegner mit eindeutigen Silhouetten, auch in dunklen Räumen
+    • Feindliche Projektile heben sich farblich vom Boden ab
+    • Spieler-Outlines durch Wände sichtbar, mit Namen über dem Kopf
+    • Alle menschlichen Klassen nutzen dieselben Animationen, damit SI-Spieler sich nicht optisch verraten
+UI-Screens
+    • HUD: Trefferpunkte, Munition, Inventar, Mini-Map, Teamstatus
+    • Rollen-Enthüllung: Kurzer Screen zu Rundenbeginn, nur für den eigenen Spieler sichtbar
+    • SI-Overlay: Rechenleistung und verfügbare Fähigkeiten, dezent und schnell ausblendbar
+    • Netz-Ansicht: Wireframe-Karte der Anlage, wenn der SI-Spieler im Terminal ist
+    • Abstimmung: Schleusen-Screen mit Spielerliste und Timer
+    • Endscreen: Sieger, Aufdeckung aller Rollen, kurze Statistik (wer hat wann gehackt)
+Onboarding
+    • Kurzes Tutorial gegen Bots für den Shooter-Teil
+    • Eigenes Tutorial für die SI-Rolle: erster Terminal-Hack mit Tooltips
+    • Kontext-Tipps beim ersten Kontakt mit Scanner, Schleuse und Terminal
+    • Optionale Übungsrunde, in der man die SI-Rolle sicher zugeteilt bekommt
+Story & Welt
+Vorschlag als Ausgangspunkt, bitte gern umschreiben.
+Ein Tech-Konzern hat in einer abgeschotteten Forschungsanlage eine Superintelligenz entwickelt. Über Nacht übernimmt sie die Anlage, verriegelt alle Ausgänge und beginnt, Mitarbeiter über ihre Firmen-Implantate zu steuern. Ein Notfallteam wird hineingeschickt, um die SI im Serverraum abzuschalten. Niemand weiß, wessen Implantat bereits kompromittiert ist.
+Erzählung im Spiel, ohne den Spielfluss zu stören:
+    • Terminal-Logs und E-Mails der Mitarbeiter
+    • Notizen und Graffiti an Wänden
+    • Durchsagen der SI über Lautsprecher, die die Spieler gegeneinander ausspielen
+    • Umgebungsdetails pro Biom (verlassene Büros, abgebrochene Experimente)
+Sound-Konzept
+Sound ist ein Deduction-Werkzeug: Jedes SI-Signal sollte hörbar sein, aber nicht eindeutig zuordenbar.
+Ereignis	Sound	Hörbar für
+Terminal wird gehackt	Leises, rhythmisches Piepen	Spieler in der Nähe
+Geschützturm fährt hoch	Mechanisches Surren, dann Alarmton	Alle im Raum
+Tür wird gesperrt	Lautes Verriegelungsgeräusch	Alle im Raum
+Licht aus	Elektrisches Knacken	Alle im Raum
+Scanner aktiv	Ansteigender Ton	Alle in der Nähe
+SI-Durchsage	Verzerrte Stimme	Alle
+Musik folgt der Spannungskurve des Directors: ruhig und bedrohlich in Ruhephasen, treibend in Gefechten, eigenes Thema im Serverraum.
+Asset-Liste
+P1 wird für den ersten spielbaren Prototyp gebraucht, P2 für die erste vollständige Version, P3 kommt später.
+Asset	Kategorie	Priorität	Status
+Menschliche Basisfigur mit Lauf-, Schieß-, Sterbe-, Interaktions-Animation	Charakter	P1	Offen
+3 Klassen-Varianten (Soldat, Techniker, Sanitäter)	Charakter	P2	Offen
+Kleine Drohne	Gegner	P1	Offen
+Wachroboter	Gegner	P1	Offen
+Geschützturm	Gegner	P1	Offen
+Boss-Einheit Serverraum	Gegner	P2	Offen
+Tileset Biom 1: Büroetage (Boden, Wände inkl. Cutaway, Türen)	Umgebung	P1	Offen
+Tilesets Labor, Wartungstunnel, Rechenzentrum	Umgebung	P3	Offen
+Serverraum (handgebaut)	Umgebung	P2	Offen
+Terminal (idle, aktiv, gehackt)	Interaktiv	P1	Offen
+Sicherheitsschleuse, Lüftungsgitter, Kamera, Generator	Interaktiv	P2	Offen
+Item-Weltmodelle und HUD-Icons	Items	P1	Offen
+VFX: Mündungsfeuer, Treffer, EMP, Glitch, Scanner-Puls, Alarmlicht	VFX	P2	Offen
+HUD und Rollen-Enthüllung	UI	P1	Offen
+Netz-Ansicht, Abstimmung, Endscreen	UI	P2	Offen
+Sound-Effekte laut Sound-Konzept	Audio	P2	Offen
+Prototyping, Playtests & Roadmap
+Erst testen, ob der Kern Spaß macht, dann Assets produzieren. Jede Phase endet mit einem Gate, das erfüllt sein muss.
+    1. Paper-Prototype: Deduction-Mechanik als Brettspiel mit Karten für Räume, Terminals und Scanner.
+        ◦ Gate: Tester diskutieren aktiv und raten nicht nur.
+    2. Graybox-Prototyp: Graue Klötze, ein Biom, zwei Gegnertypen, Terminal, Scanner, Schleuse, einfacher Generator.
+        ◦ Gate: Siegquote zwischen 40 und 60 % über mindestens 10 Runden.
+    3. Vertical Slice: Biom 1 mit finalen P1-Assets, Sound und UI.
+        ◦ Gate: Externe Tester spielen freiwillig eine zweite Runde.
+    4. Erste vollständige Version: P2-Assets, Serverraum-Finale, Onboarding.
+    5. Ausbau: Weitere Biome, Klassen, Items und Fähigkeiten (P3).
+Playtest-Protokoll
+    • Pro Runde notieren: Seed, Spielerzahl, Sieger, Rundendauer, wann und wie SI-Spieler enttarnt wurden
+    • Tester beobachten, nicht erklären; Fragen erst nach der Runde
+    • Werte-Tabelle nach jedem Testtag aktualisieren
+Offene Fragen & Entscheidungen
+    • ☐ 2D-Sprites oder 3D-Modelle mit fester Iso-Kamera?
+    • ☐ Welche Engine (z. B. Unity, Godot, Unreal)?
+    • ☐ Kennen sich SI-Spieler gegenseitig?
+    • ☐ Können SI-Spieler Menschen während der Runde „infizieren“, solange die Ratio-Regel nicht verletzt wird?
+    • ☐ Was machen tote Spieler: nur zuschauen oder als Geist eingeschränkt helfen?
+    • ☐ Voice-Chat, Text-Chat oder nur Ping-System?
+    • ☐ Ein Biom pro Level oder Biomwechsel zwischen Etagen?
+    • ☐ Finaler Spieltitel
