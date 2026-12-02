@@ -48,11 +48,11 @@ The first playable version is single-player and follows `tenure.gameplay`. The d
 
 Example round: the player clears the kitchen. In the lecture hall their weapon jams while two Allies glitch. In the library only one of the two glitches again before a back-shot. The player holds Shift, destroys that Ally and exposes the Impostor. They destroy the Server at 6:40 and see the win.
 
-Easter egg: `tenure.gameplay` EASTER-EGG is a requirement like the others. Players get no hint, the groups may know.
-
 Open decisions:
 
-- **Architect:** confirm that a round can also be lost by the time limit, and that the isometric view is meant by "top-down" in the root.
-- **Development:** Round time includes penalties. Record the loss reason in the result. The level generator currently places up to 10 unordered rooms; the game needs the five of Record RoomPlan with the maps in `design/rooms/rooms.json` (two variants each, same wall, floor and cover tiles as the generator). `node design/rooms/check.js` checks the maps. Markers such as `E`, `g` and `P` stand on floor.
-- **Quality Control:** SABOTAGE-CASE should cover only rows with firstPlayable true for now. IMPOSTOR-CASE should say that destroying an Ally has consequences, not every Hit. Add time-limit and EASTER-EGG cases.
+Look and screen: `tenure.gameplay` LOOK, ISO-VIEW, FLAT-VIEW, VIEW-SWITCH, WALL-CUTAWAY, ROOM-NAMES, HUD, SOUND-TOGGLE, CONTROLS-LEGEND, THREAT-RED and TELL-SOUND, Style ServerRoom, View GameScreen and Knowledge LookReference with the reference photo `docs/look/server-room-practice-range.jpg` for colours and page layout. The scaffold's isometric 2.5D view is the default, and a switch on the page offers a flat 2D view as well. Mockups of four screens in both views are in `design/mockups/`, and `design/README.md` explains the design folder. `AGENTS.md` sends every agent there before it draws. JAM-NO-SWAP closes a gap: without it, switching to the second weapon would skip every weapon jam.
+
+- **Architect:** confirm that a round can also be lost by the time limit. "Top-down" in the root covers both views: the scaffold's isometric 2.5D view (ISO-VIEW, default) and a flat 2D view (FLAT-VIEW) on one switch (VIEW-SWITCH). Consider moving Style ServerRoom to the root so the leaderboard wears it too.
+- **Development:** Round time includes penalties. Record the loss reason in the result. The level generator currently places up to 10 unordered rooms; the game needs the five of Record RoomPlan with the maps in `design/rooms/rooms.json` (two variants each, same wall, floor and cover tiles as the generator). `node design/rooms/check.js` checks the maps. Markers such as `E`, `g` and `P` stand on floor. Keep the isometric renderer (`client/src/isoRenderer.js`, 64 × 32 tiles); restyle its colours and markers to Style ServerRoom (warm faculty, cyan machines instead of blue and red) add WALL-CUTAWAY, and add a flat renderer with the same interface plus the view switch. The mockups in `design/mockups/` show both targets.
+- **Quality Control:** SABOTAGE-CASE should cover only rows with firstPlayable true for now. IMPOSTOR-CASE should say that destroying an Ally has consequences, not every Hit. Add time-limit cases.
 - **Deployment:** VERSION-PLACE answers where players see the version.

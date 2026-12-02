@@ -85,6 +85,11 @@ button.link { background: none; border: none; color: var(--accent); padding: 0; 
 .stage { position: relative; flex: 1; min-height: 0; }
 
 canvas { display: block; width: 100%; height: 100%; }
+canvas[hidden] { display: none; }
+
+.view-switch { display: inline-flex; gap: 0.25rem; }
+.view-switch button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); }
+.view-switch button[aria-pressed="false"] { color: var(--muted); }
 
 .hint, .info {
   position: absolute;
