@@ -1,5 +1,9 @@
 # The Art of Tenure
 
+## Next round
+
+The [Hörsaal demo intent](aim/tenure/hoersaal_demo/tenure.hoersaal_demo.aim) defines the next round and its acceptance in AIM v7. The [role index](docs/work-packages/hoersaal-demo/README.md) links to each work package.
+
 ## Running the scaffold
 
 Technical scaffold by **Group 4 · Development**. Level layout, spawns and cover are placeholders until Game Design defines them; the stack and data storage are a proposal for the Architect group.
